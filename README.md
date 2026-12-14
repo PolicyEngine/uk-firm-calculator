@@ -8,7 +8,7 @@ An experimental PolicyEngine calculator for firms. Enter a firm, or pick one of 
 - business rates;
 - VAT.
 
-The calculator also shows how the taxes move across profit, and where the firm sits among firms in its sector.
+The calculator also shows how the taxes move across profit, and where the firm sits among firms in its sector. A Firm data tab describes the draft firm data behind that comparison: what it covers, its sources, how it is built, and how far it is from official figures.
 
 **Status: prototype.** The firm rules are a draft and the sector figures come from an unreleased firm dataset. Results are not official estimates.
 
@@ -21,11 +21,13 @@ The page layout comes from the household calculator in [PolicyEngine/uk-scottish
 
 | Path | What |
 |---|---|
-| `src/firm/` | The firm calculator: the form, result card, charts, sector position and the Methodology tab |
+| `src/firm/` | The firm calculator: the form, result card, charts, sector position, and the Firm data and Methodology tabs |
+| `src/firm/firmDataSummary.json` | The Firm data tab's figures: totals, the calibration fit and checks, from one firm build; aggregates only |
 | `src/firm/fixtures/` | Saved service answers used by the tests |
 | `api/firm_api.py` | Maps the form's answers to policyengine-uk firm inputs, runs the simulation, and builds the result, the sweeps across profit and the sector position |
 | `api/server.py` | A small HTTP server for `firm_api.py` (port 3062) |
 | `api/build_sector_stats.py` | Rebuilds `api/data/sector_stats.json` from a firm table |
+| `api/build_data_summary.py` | Rebuilds `src/firm/firmDataSummary.json` from a firm build's folder |
 
 ## Running locally
 
@@ -58,6 +60,14 @@ bun x eslint src/firm
 ```bash
 FIRM_SAMPLE=/path/to/uk_firms.parquet FIRM_SOURCE="Description of the firm file" .venv/bin/python api/build_sector_stats.py
 ```
+
+## Rebuilding the Firm data figures
+
+```bash
+FIRM_BUILD_DIR=/path/to/build/step .venv/bin/python api/build_data_summary.py
+```
+
+The folder holds the build's `uk_firms.parquet`, `uk_firms.receipt.json` and `check/`. The script writes totals and errors only, and stops if the output would carry a local path or a firm identifier.
 
 ## Licence
 

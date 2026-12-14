@@ -66,7 +66,7 @@ function currentSection(sections) {
  * @param {Object} props
  * @param {Array<{id: string, title: string, icon?: import("react").ComponentType}>} props.sections
  */
-function MethodContents({ sections }) {
+function MethodContents({ sections, label = "Methodology contents" }) {
   const [current, setCurrent] = useState(sections[0]?.id);
 
   useEffect(() => {
@@ -86,7 +86,7 @@ function MethodContents({ sections }) {
   }, [sections]);
 
   return (
-    <nav className="method-contents" aria-label="Methodology contents">
+    <nav className="method-contents" aria-label={label}>
       <p className="method-contents-title" aria-hidden="true">
         On this page
       </p>

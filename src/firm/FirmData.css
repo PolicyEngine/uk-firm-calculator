@@ -1,0 +1,478 @@
+/* The Data tab (FirmDataView.jsx): the Methodology tab's layout, plus
+   column cards, source cards, figure tiles, ratio bars and error strips.
+   Colours are tokens only. */
+
+.firm-data-chip {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.firm-coverage-legend .firm-data-chip:first-child {
+  margin-left: 0;
+}
+
+/* ---------- What the data covers: one card per group of columns ---------- */
+.firm-data-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.firm-data-column-card h3 {
+  margin: 0 0 10px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--pe-gray-900);
+}
+
+.firm-data-column-card ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.firm-data-column-card li {
+  display: grid;
+  gap: 2px;
+}
+
+.firm-data-column-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--pe-gray-800);
+}
+
+.firm-data-column-name .firm-data-chip {
+  margin-left: 2px;
+}
+
+.firm-data-column-text {
+  font-size: var(--fs-caption, 0.8125rem);
+  line-height: 1.5;
+  color: var(--pe-gray-600);
+}
+
+/* ---------- Sources: one card each ---------- */
+.firm-data-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.firm-data-source {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  border-left: 3px solid var(--pe-gray-200);
+}
+
+.firm-data-source[data-role="target"] {
+  border-left-color: var(--pe-teal-600);
+}
+
+.firm-data-source[data-role="check"] {
+  border-left-color: var(--c-loss);
+}
+
+.firm-data-source-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.firm-data-source-head .firm-data-chip {
+  margin-left: 0;
+}
+
+.firm-data-source-publisher {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pe-gray-500);
+}
+
+.firm-data-source a {
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.firm-data-source-year {
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--pe-gray-500);
+}
+
+.firm-data-source-gives {
+  font-size: var(--fs-caption, 0.8125rem);
+  line-height: 1.5;
+  color: var(--pe-gray-600);
+}
+
+/* Six build steps: three across */
+.firm-method-steps.firm-data-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 20px;
+}
+
+/* ---------- Figure tiles ---------- */
+.firm-data-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.firm-data-tile {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--pe-surface, var(--pe-gray-50));
+}
+
+.firm-data-tile dd {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--pe-gray-900);
+}
+
+.firm-data-tile dt {
+  font-size: var(--fs-caption, 0.8125rem);
+  line-height: 1.4;
+  color: var(--pe-gray-600);
+}
+
+.firm-data-tile.is-good dd {
+  color: var(--pe-teal-700);
+}
+
+.firm-data-tile.is-warn dd {
+  color: var(--c-loss-text);
+}
+
+/* ---------- Charts ---------- */
+.firm-data-chart {
+  margin: 0 0 20px;
+}
+
+.firm-data-chart:last-child {
+  margin-bottom: 0;
+}
+
+.firm-data-chart figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.firm-data-chart-title {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--pe-gray-900);
+}
+
+.firm-data-chart-caption {
+  font-size: var(--fs-caption, 0.8125rem);
+  color: var(--pe-gray-500);
+}
+
+.firm-data-checks {
+  margin-bottom: 16px;
+}
+
+.firm-data-topic-lead {
+  margin: 0 0 14px;
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--pe-gray-700);
+}
+
+/* Ratio rows: label, bar with a line at 100%, value */
+.firm-data-ratios {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.firm-data-ratio {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-caption, 0.8125rem);
+}
+
+.firm-data-ratio-label {
+  color: var(--pe-gray-700);
+}
+
+.firm-data-ratio-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--pe-gray-100);
+}
+
+.firm-data-ratio-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--ratio-colour);
+}
+
+.firm-data-ratio-one {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--pe-gray-800);
+}
+
+.firm-data-ratio-value {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pe-gray-900);
+}
+
+.firm-data-ratio-detail {
+  font-weight: 400;
+  color: var(--pe-gray-500);
+}
+
+.is-close {
+  --ratio-colour: var(--pe-teal-600);
+}
+
+.is-off {
+  --ratio-colour: var(--c-loss-light);
+}
+
+.is-far {
+  --ratio-colour: var(--c-loss);
+}
+
+.firm-data-chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 12px 0 0;
+  font-size: var(--fs-micro);
+  color: var(--pe-gray-600);
+}
+
+.firm-data-key,
+.firm-data-key-one {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.firm-data-key::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ratio-colour);
+}
+
+.firm-data-key-one::before {
+  content: "";
+  width: 2px;
+  height: 12px;
+  background: var(--pe-gray-800);
+}
+
+/* Error strips: one row per group of targets, a dot per target */
+.firm-data-strips ul {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.firm-data-strip {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.firm-data-strip-label {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-caption, 0.8125rem);
+  color: var(--pe-gray-700);
+}
+
+.firm-data-strip-count {
+  font-size: var(--fs-micro);
+  color: var(--pe-gray-500);
+}
+
+.firm-data-strip-track {
+  position: relative;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--pe-gray-50);
+  border: 1px solid var(--pe-gray-100);
+}
+
+.firm-data-strip-zero {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--pe-gray-400);
+}
+
+.firm-data-dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--pe-teal-600);
+  opacity: 0.55;
+}
+
+.firm-data-strip-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--pe-gray-500);
+}
+
+.firm-data-strip-axis-row {
+  align-items: start;
+  margin-top: -6px;
+}
+
+/* Tables */
+.firm-data-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 16px;
+}
+
+.firm-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-caption, 0.8125rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.firm-data-table caption {
+  margin-bottom: 8px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-align: left;
+  color: var(--pe-gray-900);
+}
+
+.firm-data-table th,
+.firm-data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--pe-gray-100);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.firm-data-table th[scope="col"] {
+  font-weight: 600;
+  color: var(--pe-gray-600);
+}
+
+.firm-data-table th:first-child,
+.firm-data-table td:nth-child(2) {
+  text-align: left;
+  white-space: normal;
+}
+
+.firm-data-table th[scope="row"] {
+  font-weight: 500;
+  color: var(--pe-gray-800);
+}
+
+@media (max-width: 900px) {
+  .firm-method-steps.firm-data-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .firm-method-steps.firm-data-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .firm-data-ratio {
+    grid-template-columns: minmax(0, 1fr) 130px;
+    row-gap: 4px;
+  }
+
+  .firm-data-ratio-label {
+    grid-column: 1 / -1;
+  }
+
+  .firm-data-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .firm-data-strip-axis-row > span:first-child {
+    display: none;
+  }
+}
+
+/* The legend under a section heading: each label with a line on what it means */
+.firm-data-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 16px;
+  font-size: var(--fs-caption, 0.8125rem);
+  color: var(--pe-gray-600);
+}
+
+.firm-data-legend-item .firm-data-chip {
+  margin-left: 0;
+}
+
+.firm-data-ratio-label {
+  display: flex;
+  flex-direction: column;
+}
+
+.firm-data-ratio-note {
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+  color: var(--pe-gray-500);
+}

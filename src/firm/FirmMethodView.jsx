@@ -299,7 +299,7 @@ export default function FirmMethodView({ meta }) {
                 ["Firms", `Your own, from the form, or one of ${examples.length} invented examples. No survey or company data.`, Building2],
                 ["On the form", `${FORM_FIELDS.length} answers in ${FORM_GROUPS.length} steps, each starting at a typical value`, ClipboardList],
                 ["In the engine", `${RULES_TOTAL} firm rules across ${COVERAGE.length} areas, reading ${FIRM_INPUTS_TOTAL} firm inputs`, ListChecks],
-                ["Comparison", "Where your firm sits: a draft build of 626,000 UK firms, weighted to about 2.9 million", ChartColumn],
+                ["Comparison", "Where your firm sits: a draft build of 626,000 firm records, weighted to about 2.9 million UK businesses (see Firm data)", ChartColumn],
                 ["Behaviour", "Static: sales, pay, profit and investment stay as entered", Pause],
               ]}
             />
@@ -377,7 +377,7 @@ export default function FirmMethodView({ meta }) {
             <Bullets
               items={[
                 [Cpu, `One ${YEAR_LABEL} run of the draft rules on a draft build of PolicyEngine's UK firm data`],
-                [Database, "626,000 firms, weighted to about 2.9 million UK firms"],
+                [Database, "626,000 firm records, weighted to about 2.9 million UK businesses: those registered for VAT or PAYE, plus VAT traders with no turnover. The Firm data tab has the sources and how well it fits"],
                 [Scale, "Each firm's staff matched to its turnover, so few firms pay more in wages than they sell; not yet released"],
                 [CalendarDays, "The firms' own figures are for 2024-25, not uprated"],
                 [ChartColumn, "Your firm is set beside firms in its sector and of its size"],

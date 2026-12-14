@@ -1,7 +1,7 @@
 """Sector distributions for "Where your firm sits".
 
-Runs the draft 2027-28 firm rules once over a firm file weighted to all UK
-firms and writes api/data/sector_stats.json: for each SIC section and for
+Runs the draft 2027-28 firm rules once over a firm file weighted to UK
+businesses registered for VAT or PAYE, and writes api/data/sector_stats.json: for each SIC section and for
 all firms, the weighted percentiles of size, margin and tax measures, the
 size-band shares and the sector's tax mix.
 
@@ -22,7 +22,7 @@ import os
 SAMPLE = os.environ.get("FIRM_SAMPLE")
 if not SAMPLE:
     sys.exit("Set FIRM_SAMPLE to a UK firm table (parquet) from the microcosm firm build")
-SOURCE = os.environ.get("FIRM_SOURCE", "PolicyEngine draft UK firm data, local build with headcount matched to turnover (tier 2 step T10p, seed 42; not released, failed one pre-registered check); weighted to all UK firms; firm inputs 2024-25, not uprated; taxes under the 2027-28 draft rules")
+SOURCE = os.environ.get("FIRM_SOURCE", "PolicyEngine draft UK firm data, local build with headcount matched to turnover (tier 2 step T10p, seed 42; not released, failed one pre-registered check); weighted to UK businesses registered for VAT or PAYE; firm inputs 2024-25, not uprated; taxes under the 2027-28 draft rules")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "sector_stats.json")
 YEAR = 2027
 SECTIONS = {

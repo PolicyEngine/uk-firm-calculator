@@ -43,7 +43,7 @@ describe("the firm Methodology tab", () => {
       ["Firms", "Your own, from the form, or one of 8 invented examples. No survey or company data."],
       ["On the form", `${FORM_FIELDS.length} answers in ${FORM_GROUPS.length} steps, each starting at a typical value`],
       ["In the engine", "126 firm rules across 7 areas, reading 127 firm inputs"],
-      ["Comparison", "Where your firm sits: a draft build of 626,000 UK firms, weighted to about 2.9 million"],
+      ["Comparison", "Where your firm sits: a draft build of 626,000 firm records, weighted to about 2.9 million UK businesses (see Firm data)"],
       ["Behaviour", "Static: sales, pay, profit and investment stay as entered"],
     ]);
     // An icon on every fact

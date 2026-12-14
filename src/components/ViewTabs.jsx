@@ -11,6 +11,7 @@ export const TAB_ICONS = {
   policies: "list",
   methodology: "book",
   calculator: "building",
+  data: "database",
 };
 
 /**
