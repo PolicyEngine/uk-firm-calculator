@@ -71,9 +71,9 @@ export const DATA_COLUMNS = [
 
 /** What each source is used for. */
 export const ROLE = {
-  target: { label: "Calibration target", tone: "teal" },
-  input: { label: "Input", tone: "muted" },
-  check: { label: "Check only", tone: "warning" },
+  target: { label: "Calibration targets", tone: "teal", text: "the weights are fitted to these counts and totals" },
+  input: { label: "Inputs", tone: "muted", text: "these set firms' values; they are not fitted" },
+  check: { label: "Checks only", tone: "warning", text: "compared with the table, never used to build it" },
 };
 
 /** The published sources, each with its role, year and what it gives. */

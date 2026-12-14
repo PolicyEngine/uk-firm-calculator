@@ -13,10 +13,15 @@
 
 /* ---------- What the data covers: one card per group of columns ---------- */
 .firm-data-columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  columns: 2 300px;
+  column-gap: 16px;
   margin-bottom: 16px;
+}
+
+.firm-data-columns > .firm-data-column-card {
+  display: block;
+  break-inside: avoid;
+  margin: 0 0 16px;
 }
 
 .firm-data-column-card h3 {
@@ -59,41 +64,46 @@
   color: var(--pe-gray-600);
 }
 
-/* ---------- Sources: one card each ---------- */
-.firm-data-sources {
+/* ---------- Sources: one card per role, a compact row per source ---------- */
+.firm-data-source-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  gap: 16px;
+}
+
+.firm-data-source-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--pe-gray-100);
+  font-size: var(--fs-caption, 0.8125rem);
+  color: var(--pe-gray-600);
+}
+
+.firm-data-source-group-head .firm-data-chip {
+  margin-left: 0;
+}
+
+.firm-data-sources {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .firm-data-source {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  border-left: 3px solid var(--pe-gray-200);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 150px;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--pe-gray-100);
 }
 
-.firm-data-source[data-role="target"] {
-  border-left-color: var(--pe-teal-600);
-}
-
-.firm-data-source[data-role="check"] {
-  border-left-color: var(--c-loss);
-}
-
-.firm-data-source-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.firm-data-source-head .firm-data-chip {
-  margin-left: 0;
+.firm-data-source:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
 .firm-data-source-publisher {
@@ -104,7 +114,14 @@
   color: var(--pe-gray-500);
 }
 
-.firm-data-source a {
+.firm-data-source-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.firm-data-source-body a {
   font-size: var(--fs-small);
   font-weight: 600;
 }
@@ -112,6 +129,7 @@
 .firm-data-source-year {
   font-size: var(--fs-micro);
   font-variant-numeric: tabular-nums;
+  text-align: right;
   color: var(--pe-gray-500);
 }
 
@@ -196,8 +214,19 @@
   color: var(--pe-gray-500);
 }
 
-.firm-data-checks {
+.firm-data-checks,
+.firm-data-fit-card {
   margin-bottom: 16px;
+}
+
+.firm-data-fit-card .firm-data-table-wrap {
+  margin-bottom: 0;
+}
+
+.firm-data-checks .firm-data-chart + .firm-data-chart {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--pe-gray-100);
 }
 
 .firm-data-topic-lead {
@@ -218,7 +247,7 @@
 
 .firm-data-ratio {
   display: grid;
-  grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) 150px;
+  grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) 180px;
   align-items: center;
   gap: 12px;
   font-size: var(--fs-caption, 0.8125rem);
@@ -280,7 +309,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  margin: 12px 0 0;
+  margin: 20px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--pe-gray-100);
   font-size: var(--fs-micro);
   color: var(--pe-gray-600);
 }
@@ -412,6 +443,7 @@
 }
 
 .firm-data-table th:first-child,
+.firm-data-table th[scope="col"]:nth-child(2),
 .firm-data-table td:nth-child(2) {
   text-align: left;
   white-space: normal;
@@ -431,6 +463,14 @@
 @media (max-width: 600px) {
   .firm-method-steps.firm-data-steps {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .firm-data-source {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .firm-data-source-publisher {
+    grid-column: 1 / -1;
   }
 
   .firm-data-ratio {
@@ -453,16 +493,30 @@
 }
 
 /* The legend under a section heading: each label with a line on what it means */
-.firm-data-legend-item {
-  display: inline-flex;
-  align-items: center;
+.firm-data-legend {
+  display: grid;
   gap: 6px;
-  margin-right: 16px;
+  margin: 0 0 16px;
+}
+
+.firm-data-legend > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.firm-data-legend dt,
+.firm-data-legend dd {
+  margin: 0;
+}
+
+.firm-data-legend dd {
   font-size: var(--fs-caption, 0.8125rem);
   color: var(--pe-gray-600);
 }
 
-.firm-data-legend-item .firm-data-chip {
+.firm-data-legend .firm-data-chip {
   margin-left: 0;
 }
 

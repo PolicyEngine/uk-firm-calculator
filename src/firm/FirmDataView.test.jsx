@@ -50,7 +50,7 @@ describe("the firm Data tab", () => {
     expect(cards).toHaveLength(DATA_SOURCES.length);
     DATA_SOURCES.forEach((source, index) => {
       expect(cards[index].dataset.role).toBe(source.role);
-      expect(cards[index].textContent).toContain(ROLE[source.role].label);
+      expect(cards[index].closest("section.firm-data-source-group").textContent).toContain(ROLE[source.role].label);
       expect(cards[index].querySelector("a").getAttribute("href")).toBe(source.href);
       expect(source.href.startsWith("https://")).toBe(true);
     });

@@ -178,7 +178,7 @@ function RatioRow({ label, ratio, detail, note = null, max = 2 }) {
   );
 }
 
-function RatioChart({ title, caption, children }) {
+function RatioChart({ title, caption, showKey = true, children }) {
   return (
     <figure className="firm-data-chart">
       <figcaption>
@@ -186,13 +186,20 @@ function RatioChart({ title, caption, children }) {
         {caption && <span className="firm-data-chart-caption">{caption}</span>}
       </figcaption>
       <ul className="firm-data-ratios">{children}</ul>
-      <p className="firm-data-chart-key" aria-hidden="true">
+      {showKey && <RatioKey />}
+    </figure>
+  );
+}
+
+/** What the ratio bars' colours and line mean. */
+function RatioKey() {
+  return (
+    <p className="firm-data-chart-key" aria-hidden="true">
         <span className="firm-data-key is-close">Within 10%</span>
         <span className="firm-data-key is-off">10–25% off</span>
         <span className="firm-data-key is-far">More than 25% off</span>
-        <span className="firm-data-key-one">Line: equal to the official figure</span>
-      </p>
-    </figure>
+      <span className="firm-data-key-one">Line: equal to the official figure</span>
+    </p>
   );
 }
 
@@ -318,14 +325,16 @@ export default function FirmDataView({ summary = SUMMARY }) {
           summary={`${summary.columns} columns per firm: size, industry, place, pay and the inputs the firm tax rules read.`}
           lead={
             <>
-              <p className="firm-coverage-legend">
+              <dl className="firm-data-legend">
                 {Object.entries(HOW).map(([key, { label, tone, text }]) => (
-                  <span key={key} className="firm-data-legend-item">
-                    <Chip tone={tone}>{label}</Chip>
-                    <span>{text}</span>
-                  </span>
+                  <div key={key}>
+                    <dt>
+                      <Chip tone={tone}>{label}</Chip>
+                    </dt>
+                    <dd>{text}</dd>
+                  </div>
                 ))}
-              </p>
+              </dl>
               <div className="firm-data-columns">
                 {DATA_COLUMNS.map((group) => (
                   <article key={group.id} className="card method-card firm-data-column-card" aria-labelledby={`firm-data-col-${group.id}`}>
@@ -370,28 +379,28 @@ export default function FirmDataView({ summary = SUMMARY }) {
           title="Sources"
           summary={`${DATA_SOURCES.length} published sources: ${DATA_SOURCES.filter((s) => s.role === "target").length} the weights are fitted to, ${DATA_SOURCES.filter((s) => s.role === "input").length} that set firms' values, ${DATA_SOURCES.filter((s) => s.role === "check").length} used only to check.`}
           lead={
-            <>
-              <p className="firm-coverage-legend">
-                {Object.entries(ROLE).map(([key, { label, tone }]) => (
-                  <Chip key={key} tone={tone}>
-                    {label}
-                  </Chip>
-                ))}
-              </p>
-              <ul className="firm-data-sources">
-                {DATA_SOURCES.map((source) => (
-                  <li key={source.title} className="card method-card firm-data-source" data-role={source.role}>
-                    <span className="firm-data-source-head">
-                      <span className="firm-data-source-publisher">{source.publisher}</span>
-                      <Chip tone={ROLE[source.role].tone}>{ROLE[source.role].label}</Chip>
-                    </span>
-                    <ExternalLink href={source.href}>{source.title}</ExternalLink>
-                    <span className="firm-data-source-year">{source.year}</span>
-                    <span className="firm-data-source-gives">{source.gives}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
+            <div className="firm-data-source-groups">
+              {Object.entries(ROLE).map(([role, { label, tone, text }]) => (
+                <section key={role} className="card method-card firm-data-source-group" data-role={role} aria-label={label}>
+                  <header className="firm-data-source-group-head">
+                    <Chip tone={tone}>{label}</Chip>
+                    <span>{text}</span>
+                  </header>
+                  <ul className="firm-data-sources">
+                    {DATA_SOURCES.filter((source) => source.role === role).map((source) => (
+                      <li key={source.title} className="firm-data-source" data-role={source.role}>
+                        <span className="firm-data-source-publisher">{source.publisher}</span>
+                        <span className="firm-data-source-body">
+                          <ExternalLink href={source.href}>{source.title}</ExternalLink>
+                          <span className="firm-data-source-gives">{source.gives}</span>
+                        </span>
+                        <span className="firm-data-source-year">{source.year}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
           }
         />
 
@@ -452,8 +461,9 @@ export default function FirmDataView({ summary = SUMMARY }) {
           title="Calibration fit"
           summary={`How close the weighted table comes to the ${f.targets} targets it was fitted to. Close by design: the tests are in the next section.`}
           lead={
-            <Tiles
-              label="Calibration fit"
+            <>
+              <Tiles
+                label="Calibration fit"
               items={[
                 [count(f.targets), "targets fitted"],
                 [`${count(f.within01)} of ${count(f.filled)}`, "targets with firms within 0.1%"],
@@ -462,10 +472,9 @@ export default function FirmDataView({ summary = SUMMARY }) {
                 [count(f.empty), `divisions with no firms in the sample (${count(f.emptyFirms)} firms)`, "is-warn"],
               ]}
             />
-          }
-        >
-          <ErrorStrips groups={summary.groups} targets={summary.targets} />
-          <Table
+              <div className="card method-card firm-data-fit-card">
+                <ErrorStrips groups={summary.groups} targets={summary.targets} />
+                <Table
             caption="Fit by group of targets"
             head={["Group", "Source", "Targets", "Within 1%", "Median miss", "Largest miss"]}
             rows={summary.groups.map((group) => [
@@ -477,6 +486,10 @@ export default function FirmDataView({ summary = SUMMARY }) {
               `${group.max_abs_pct_error.toFixed(3)}%`,
             ])}
           />
+              </div>
+            </>
+          }
+        >
           <Topic id="firm-data-fit-empty" title={<TopicTitle icon={CircleSlash}>The empty divisions</TopicTitle>} preview={`${f.empty} of ${summary.groups.find((g) => g.key === "hmrc_vat_population_sector")?.targets ?? 0} divisions · ${count(f.emptyFirms)} firms`}>
             <Bullets
               items={[
@@ -504,7 +517,7 @@ export default function FirmDataView({ summary = SUMMARY }) {
           summary={`Totals for ${taxYear}, using that year's rules on the ${summary.data_vintage} inputs, not the 2027-28 figures the calculator shows. The first chart's figures were never fitted; the second's were set from the same source, so they match by construction.`}
           lead={
             <div className="card method-card firm-data-checks">
-              <RatioChart title={`Not fitted: the table's totals, as a share of the official ${taxYear} figure`} caption="The model's weighted total over HMRC's (or MHCLG's, or ONS's) published figure">
+              <RatioChart showKey={false} title={`Not fitted: the table's totals, as a share of the official ${taxYear} figure`} caption="The model's weighted total over HMRC's (or MHCLG's, or ONS's) published figure">
                 {checked.map((tax) => (
                   <RatioRow key={tax.key} label={tax.label} ratio={tax.ratio} detail={`${billions(tax.model)} vs ${billions(tax.official)}`} />
                 ))}
