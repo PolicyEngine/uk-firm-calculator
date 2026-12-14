@@ -2,7 +2,7 @@
 
 // The firm calculator page: the Scottish Budget 2027-28 dashboard's band
 // (PolicyEngine's mark and the title) and view tab (components/Dashboard.jsx),
-// with three tabs, the firm calculator, its firm data and its methodology, under current law
+// with four tabs, the firm rules, the calculator (open first), its firm data and its methodology, under current law
 // in 2027-28. No policies: the band has no pills, as the Budget page's compact band.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -14,10 +14,12 @@ import { useBandHidden, useTabsStuck } from "../hooks/useStickyBars";
 import FirmView from "./FirmView";
 import FirmMethodView from "./FirmMethodView";
 import FirmDataView from "./FirmDataView";
+import FirmRulesView from "./FirmRulesView";
 import { fetchMeta, YEAR, YEAR_LABEL } from "./firmData";
 
 
 const VIEWS = [
+  { value: "rules", label: "Firm rules" },
   { value: "calculator", label: "Firm calculator" },
   { value: "data", label: "Firm data" },
   { value: "methodology", label: "Methodology" },
@@ -97,6 +99,7 @@ export default function FirmDashboard() {
                   >
                     {value === "calculator" && <FirmView meta={meta} />}
                     {value === "data" && <FirmDataView />}
+                    {value === "rules" && <FirmRulesView meta={meta} />}
                     {value === "methodology" && <FirmMethodView meta={meta} />}
                   </div>
                 ))}

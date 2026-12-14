@@ -1,8 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import FirmMethodView, { FIRM_METHOD_CONTENTS, FIRM_METHOD_SECTIONS, FIRM_TERMS, STATUS, workedBuilder } from "./FirmMethodView";
+import FirmMethodView, { FIRM_METHOD_CONTENTS, FIRM_METHOD_SECTIONS, FIRM_TERMS, workedBuilder } from "./FirmMethodView";
 import { FORM_FIELDS, FORM_GROUPS } from "./firmInputs";
-import { COVERAGE, NOT_YET, PULL_REQUESTS, RULES_COMMIT } from "./rulesCoverage";
 import meta from "./fixtures/meta.json";
 import builderAnswer from "./fixtures/calculate-builder.json";
 
@@ -21,10 +20,7 @@ describe("the firm Methodology tab", () => {
       "At a glance",
       "How we calculate",
       "A worked example",
-      "What the rules engine covers",
-      "The rules in 2027-28",
-      "Not covered",
-      "Model version",
+      "Limits of the calculator",
     ]);
     for (const { id, title } of FIRM_METHOD_CONTENTS) {
       expect(within(nav).getByRole("link", { name: title }).getAttribute("href")).toBe(`#${id}`);
@@ -39,11 +35,10 @@ describe("the firm Methodology tab", () => {
     expect(facts).toEqual([
       ["Year", "2027-28, one year only"],
       ["Basis", "Current law: the rules legislated or announced for the year, no reforms"],
-      ["Model", "PolicyEngine UK's firm rules, in draft and not yet released"],
+      ["Model", "PolicyEngine UK's draft firm rules, not yet released (see Firm rules)"],
       ["Firms", "Your own, from the form, or one of 8 invented examples. No survey or company data."],
       ["On the form", `${FORM_FIELDS.length} answers in ${FORM_GROUPS.length} steps, each starting at a typical value`],
-      ["In the engine", "126 firm rules across 7 areas, reading 127 firm inputs"],
-      ["Comparison", "Where your firm sits: a draft build of 626,000 firm records, weighted to about 2.9 million UK businesses (see Firm data)"],
+      ["Comparison", "Where your firm sits: firms of its sector and size in a draft table of UK businesses (see Firm data)"],
       ["Behaviour", "Static: sales, pay, profit and investment stay as entered"],
     ]);
     // An icon on every fact
@@ -126,71 +121,15 @@ describe("the firm Methodology tab", () => {
     expect(bar.children).toHaveLength(3);
   });
 
-  it("quotes the 2027-28 rules from the model's current law", () => {
+  it("lists the calculator's own limits, and points to the other tabs for the rules' and the data's", () => {
     draw();
-    const rules = text("rules");
-    for (const line of [
-      "19% on profits up to £50,000",
-      "25% above £250,000",
-      "Marginal relief between: 3/200 of the gap to £250,000",
-      "15% on each employee's pay above £5,000 a year (£96 a week)",
-      "Employment Allowance £10,500 a year",
-      "None for a company whose only paid employee is a director",
-      "0.5% of the paybill, less a £15,000 allowance",
-      "So paid only on a paybill above £3m",
-      "20% standard, 5% reduced, 0% zero-rated",
-      "Registration above £90,000 of taxable turnover",
-      "Small business multiplier 44.7p, below £51,000 of rateable value",
-      "Standard multiplier 49.7p",
-      "High-value multiplier 52.5p, from £500,000 of rateable value",
-      "Small business rate relief: in full up to £12,000, tapering to nothing at £15,000",
-      "Retail, hospitality and leisure multipliers 39.5p (small) and 44.5p (standard)",
-      "Transitional Relief Supplement 1p for property held before the April 2026 revaluation (Business Rates Information Letter 8/2026)",
-      "Their small business rate relief from April 2027: in full up to £18,000, tapering to nothing at £21,000 (Business Rates Information Letter 8/2026)",
-    ]) {
-      expect(rules).toContain(line);
-    }
-  });
-
-  it("shows what the rules engine covers, an area a card, with its rules, status and law", () => {
-    draw();
-    expect(screen.getByText(/^126 firm rules across 7 areas, reading 127 firm inputs\./)).toBeTruthy();
-    const legend = section("coverage").querySelector(".firm-coverage-legend");
-    expect([...legend.querySelectorAll(".firm-status")].map((chip) => chip.textContent)).toEqual(Object.values(STATUS).map(({ label }) => label));
-    const cards = [...section("coverage").querySelectorAll(".firm-coverage-card")];
-    expect(cards.map((card) => card.dataset.area)).toEqual(COVERAGE.map((area) => area.id));
-    for (const [index, area] of COVERAGE.entries()) {
-      const card = cards[index];
-      expect(card.querySelector("h3").textContent).toBe(area.tax);
-      expect(card.querySelector(".firm-coverage-count").textContent).toBe(`${area.rules} ${area.rules === 1 ? "rule" : "rules"}`);
-      expect(card.querySelector(".firm-coverage-head > .firm-coverage-icon svg")).toBeTruthy();
-      expect(card.querySelector(":scope > .firm-status").dataset.status).toBe(area.status);
-      expect(card.querySelectorAll(".firm-status-form li")).toHaveLength(area.covers.length);
-      expect(card.querySelectorAll(".firm-status-rules li")).toHaveLength(area.rulesOnly.length);
-      expect(card.querySelectorAll(".firm-status-planned li")).toHaveLength((area.planned ?? []).length);
-      expect(card.querySelector(".firm-coverage-law").textContent).toBe(area.law);
-    }
-  });
-
-  it("lists what is not covered, sole traders' income tax first", () => {
-    draw();
-    const items = [...section("notCovered").querySelectorAll(".firm-method-not-yet li")].map((item) => item.textContent);
-    expect(items).toEqual(NOT_YET);
-    expect(items[0]).toMatch(/^Income tax and Class 4 National Insurance on the profits of sole traders and partnerships/);
-    expect(text("notCovered")).toContain("every figure is static");
-    const limits = [...section("notCovered").querySelectorAll(".firm-method-limits li")].map((item) => item.textContent);
-    expect(limits).toHaveLength(5);
-    expect(limits[0]).toContain("55.4p and 56.7p");
-    expect(limits.join(" ")).toMatch(/Wales.*2026-27.*same size.*ERIS.*supplement/);
-  });
-
-  it("names the model version: the draft pull requests, the commit, and that it is not released", () => {
-    draw();
-    const links = within(section("version")).getAllByRole("link").filter((link) => link.getAttribute("target") === "_blank");
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(PULL_REQUESTS.map(({ number }) => `https://github.com/PolicyEngine/policyengine-uk/pull/${number}`));
-    expect(links.every((link) => link.getAttribute("target") === "_blank")).toBe(true);
-    expect(section("version").querySelector("code").textContent).toBe(RULES_COMMIT);
-    expect(text("version")).toContain("This page is a local prototype, not released.");
+    expect(text("limits")).toContain("The rules' own limits are on Firm rules, the data's on Firm data.");
+    const limits = [...section("limits").querySelectorAll(".firm-method-limits li")].map((item) => item.textContent);
+    expect(limits).toHaveLength(7);
+    expect(limits.join(" ")).toMatch(/same size.*April 2026.*standard rate.*In the rules, not on the form.*Groups.*static.*bears/);
+    // Nothing the Firm rules or Firm data tab says: no rates, no rule counts, no table sizes
+    const page = screen.getByTestId("firm-methodology").textContent;
+    expect(page).not.toMatch(/626,000|2\.9 million|126 firm rules|55\.4p|ERIS|#2940/);
   });
 
   it("speaks of current law only: no policies, and true minus signs", () => {

@@ -8,24 +8,17 @@ import {
   ChartColumn,
   ChartLine,
   CircleCheck,
-  CircleSlash,
   ClipboardList,
-  Clock,
   Compass,
   Cpu,
   Database,
   FlaskConical,
   Gavel,
-  GitCommitHorizontal,
-  GitPullRequest,
-  GraduationCap,
   TriangleAlert as AlertTriangle,
   Hammer,
   Info,
   Landmark,
-  Layers,
   ListChecks,
-  Map as MapIcon,
   Pause,
   Percent,
   Receipt,
@@ -35,18 +28,19 @@ import {
   Wallet,
   Wrench,
 } from "lucide-react";
-import SectionHeading from "../components/SectionHeading";
 import FactList from "../components/methodology/FactList";
 import MethodContents from "../components/methodology/MethodContents";
-import { ExternalLink, Topic } from "../components/methodology/MethodUi";
-import { COVERAGE, FIRM_INPUTS_TOTAL, NOT_YET, PULL_REQUESTS, RULES_COMMIT, RULES_TOTAL } from "./rulesCoverage";
+import { Topic } from "../components/methodology/MethodUi";
 import { TAX_COLOURS, YEAR_LABEL, money, pct } from "./firmData";
 import { DEFAULT_INPUTS, FORM_FIELDS, FORM_GROUPS } from "./firmInputs";
+import { Bullets, FIXED, MethodSection as Section, TAX_ICONS, TopicTitle, pence } from "./firmMethodParts";
 import "../components/methodology/Methodology.css";
 import "./FirmMethod.css";
 
 /**
- * The firm calculator's Methodology tab, laid out as the Scottish Budget
+ * The firm calculator's Methodology tab: how the calculator turns your
+ * answers into its figures, a worked example and its own limits. The rules
+ * engine itself is on the Firm rules tab, the firm table on Firm data. Laid out as the Scottish Budget
  * dashboard's (components/methodology/MethodologyPage.jsx): the contents
  * beside the sections, each section a heading with its icon and one line,
  * then an open card and folded topics. Short bullets, each with an icon.
@@ -62,10 +56,7 @@ export const FIRM_METHOD_SECTIONS = {
   overview: "firm-method-overview",
   how: "firm-method-how",
   example: "firm-method-example",
-  rules: "firm-method-rules",
-  coverage: "firm-method-coverage",
-  notCovered: "firm-method-not-covered",
-  version: "firm-method-version",
+  limits: "firm-method-limits",
 };
 
 /** The sections, in page order: `icon` for the contents, `titleIcon` (TitleIcon) for the heading. */
@@ -73,50 +64,11 @@ export const FIRM_METHOD_CONTENTS = [
   { id: FIRM_METHOD_SECTIONS.overview, title: "At a glance", icon: Compass, titleIcon: "compass" },
   { id: FIRM_METHOD_SECTIONS.how, title: "How we calculate", icon: Calculator, titleIcon: "calculator" },
   { id: FIRM_METHOD_SECTIONS.example, title: "A worked example", icon: Hammer, titleIcon: "receipt" },
-  { id: FIRM_METHOD_SECTIONS.coverage, title: "What the rules engine covers", icon: ListChecks, titleIcon: "list" },
-  { id: FIRM_METHOD_SECTIONS.rules, title: `The rules in ${YEAR_LABEL}`, icon: CalendarDays, titleIcon: "calendar" },
-  { id: FIRM_METHOD_SECTIONS.notCovered, title: "Not covered", icon: CircleSlash, titleIcon: "alert" },
-  { id: FIRM_METHOD_SECTIONS.version, title: "Model version", icon: GitPullRequest, titleIcon: "link" },
+  { id: FIRM_METHOD_SECTIONS.limits, title: "Limits of the calculator", icon: AlertTriangle, titleIcon: "alert" },
 ];
 
 const SECTION_ICONS = Object.fromEntries(FIRM_METHOD_CONTENTS.map(({ id, titleIcon }) => [id, titleIcon]));
-
-/** Each tax's icon, as the calculator's tax table has them (firmData TAXES). */
-export const TAX_ICONS = {
-  corporation_tax: Landmark,
-  employer_ni: Users,
-  apprenticeship_levy: GraduationCap,
-  business_rates: Building2,
-  other: Layers,
-  vat: Receipt,
-  employer_costs: Wallet,
-};
-
-/** The law's fixed amounts for 2027-28 that the service does not send (meta.current_law has the rest). */
-export const FIXED = {
-  ctLowerLimit: 50_000,
-  ctUpperLimit: 250_000,
-  marginalReliefFraction: [3, 200],
-  annualInvestmentAllowance: 1_000_000,
-  lossDeductionsAllowance: 5_000_000,
-  reducedVatRate: 0.05,
-  smallBusinessLimit: 51_000,
-  highValueMultiplier: 0.525,
-  highValueFrom: 500_000,
-  rhlSmallMultiplier: 0.395,
-  rhlStandardMultiplier: 0.445,
-  transitionalSupplement: 0.01,
-  sbrrFull: 12_000,
-  sbrrEnd: 15_000,
-  rhlFull: 18_000,
-  rhlEnd: 21_000,
-};
-
-/** Pence per pound: 0.447 → "44.7p". */
-export const pence = (value) => `${(value * 100).toFixed(1).replace(/\.0$/, "")}p`;
-
-/** "£2.4m", "£600,000": a round amount in a line of working. */
-const amount = (value) => (Math.abs(value) >= 1_000_000 ? `£${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}m` : money(value));
+const MethodSection = (props) => <Section icon={SECTION_ICONS[props.id]} {...props} />;
 
 /**
  * The builder's taxes, worked out from its answers and the rules, line by
@@ -141,69 +93,6 @@ export function workedBuilder(law, example) {
   const output = inputs.turnover * law.vat_rate;
   const input = inputs.vatable_purchases * law.vat_rate;
   return { inputs, taxable, ctFull, relief, ct, threshold, niBefore, ni, levy, ratesGross, supplement, rates, borne: ct + ni + levy + rates, output, input, vat: output - input };
-}
-
-/** A section, as the reference's MethodSection: a heading with its icon and one line, then its cards. */
-function MethodSection({ id, title, summary, lead = null, note = null, children }) {
-  return (
-    <section id={id} className="method-section" aria-label={title}>
-      <SectionHeading id={`${id}-heading`} icon={SECTION_ICONS[id]} title={title} subtitle={summary} />
-      {lead}
-      {note && <div className="card method-card">{note}</div>}
-      {children && <div className="card method-card method-topics">{children}</div>}
-    </section>
-  );
-}
-
-/** Short lines, each with its icon: `items` are [icon, text] pairs. */
-function Bullets({ items, className = "" }) {
-  return (
-    <ul className={`method-list method-list-icons firm-method-bullets ${className}`.trim()}>
-      {items.map(([Icon, text], index) => (
-        <li key={index}>
-          <Icon aria-hidden="true" strokeWidth={1.75} />
-          <span>{text}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** A folded topic's title with its icon; the title's text stays the button's name. */
-function TopicTitle({ icon: Icon, children }) {
-  return (
-    <span className="firm-topic-title">
-      <Icon aria-hidden="true" strokeWidth={1.75} />
-      {children}
-    </span>
-  );
-}
-
-/** A small heading inside a card, with its icon. */
-function Subhead({ icon: Icon, children }) {
-  return (
-    <h4 className="method-subhead">
-      <Icon aria-hidden="true" strokeWidth={1.75} />
-      {children}
-    </h4>
-  );
-}
-
-/** What a part of the rules engine is: on the form, in the rules only, or not modelled yet. */
-export const STATUS = {
-  form: { label: "On the form", tone: "teal", Icon: CircleCheck },
-  rules: { label: "In the rules, not on the form", tone: "muted", Icon: Cpu },
-  planned: { label: "Not yet modelled", tone: "warning", Icon: CircleSlash },
-};
-
-function StatusChip({ status }) {
-  const { label, tone, Icon } = STATUS[status];
-  return (
-    <span className={`method-tag method-tag-${tone} firm-status`} data-status={status}>
-      <Icon aria-hidden="true" strokeWidth={2} />
-      {label}
-    </span>
-  );
 }
 
 /** The terms the calculator uses, one line each, as the reference's glossary. */
@@ -275,9 +164,6 @@ export default function FirmMethodView({ meta }) {
   const law = meta.current_law;
   const examples = meta.examples ?? [];
   const builder = examples.find((example) => example.id === "builder");
-  const threshold = Math.round(law.secondary_threshold_weekly * 52);
-  const levyPoint = law.levy_allowance / law.levy_rate;
-  const [num, den] = FIXED.marginalReliefFraction;
 
   return (
     <div className="methodology-tab firm-method" data-testid="firm-methodology">
@@ -295,11 +181,10 @@ export default function FirmMethodView({ meta }) {
               items={[
                 ["Year", `${YEAR_LABEL}, one year only`, CalendarDays],
                 ["Basis", "Current law: the rules legislated or announced for the year, no reforms", Gavel],
-                ["Model", "PolicyEngine UK's firm rules, in draft and not yet released", Cpu],
+                ["Model", "PolicyEngine UK's draft firm rules, not yet released (see Firm rules)", Cpu],
                 ["Firms", `Your own, from the form, or one of ${examples.length} invented examples. No survey or company data.`, Building2],
                 ["On the form", `${FORM_FIELDS.length} answers in ${FORM_GROUPS.length} steps, each starting at a typical value`, ClipboardList],
-                ["In the engine", `${RULES_TOTAL} firm rules across ${COVERAGE.length} areas, reading ${FIRM_INPUTS_TOTAL} firm inputs`, ListChecks],
-                ["Comparison", "Where your firm sits: a draft build of 626,000 firm records, weighted to about 2.9 million UK businesses (see Firm data)", ChartColumn],
+                ["Comparison", "Where your firm sits: firms of its sector and size in a draft table of UK businesses (see Firm data)", ChartColumn],
                 ["Behaviour", "Static: sales, pay, profit and investment stay as entered", Pause],
               ]}
             />
@@ -373,15 +258,14 @@ export default function FirmMethodView({ meta }) {
               ]}
             />
           </Topic>
-          <Topic id="firm-method-position" title={<TopicTitle icon={ChartColumn}>Where your firm sits</TopicTitle>} preview="626,000 firms · 2.9 million weighted · Experimental">
+          <Topic id="firm-method-position" title={<TopicTitle icon={ChartColumn}>Where your firm sits</TopicTitle>} preview="Sector and size · Experimental · See Firm data">
             <Bullets
               items={[
-                [Cpu, `One ${YEAR_LABEL} run of the draft rules on a draft build of PolicyEngine's UK firm data`],
-                [Database, "626,000 firm records, weighted to about 2.9 million UK businesses: those registered for VAT or PAYE, plus VAT traders with no turnover. The Firm data tab has the sources and how well it fits"],
-                [Scale, "Each firm's staff matched to its turnover, so few firms pay more in wages than they sell; not yet released"],
-                [CalendarDays, "The firms' own figures are for 2024-25, not uprated"],
+                [Cpu, `One ${YEAR_LABEL} run of the draft rules on the draft firm table`],
                 [ChartColumn, "Your firm is set beside firms in its sector and of its size"],
-                [FlaskConical, "Experimental: the sample and the rules are both drafts"],
+                [CalendarDays, "The table's firms keep their data year's figures, not uprated to the calculator's year"],
+                [FlaskConical, "Experimental: the table and the rules are both drafts"],
+                [Database, "The Firm data tab has the table: what it covers, its sources and how well it fits"],
               ]}
             />
           </Topic>
@@ -400,146 +284,24 @@ export default function FirmMethodView({ meta }) {
         {/* 3. A worked example */}
         {builder && <WorkedExample law={law} builder={builder} />}
 
-        {/* 4. What the rules engine covers */}
-        <Coverage />
-
-        {/* 5. The rules in 2027-28 */}
+        {/* 4. Limits of the calculator */}
         <MethodSection
-          id={FIRM_METHOD_SECTIONS.rules}
-          title={`The rules in ${YEAR_LABEL}`}
-          summary="The rates and thresholds the model applies, as legislated or announced for the year."
+          id={FIRM_METHOD_SECTIONS.limits}
+          title="Limits of the calculator"
+          summary="What the calculator assumes about your firm, and what it leaves out. The rules' own limits are on Firm rules, the data's on Firm data."
           note={
-            <FactList
-              className="firm-method-rules"
+            <Bullets
               items={[
-                [
-                  "Corporation tax",
-                  {
-                    points: [
-                      `${pct(law.small_profits_rate)} on profits up to ${money(FIXED.ctLowerLimit)}`,
-                      `${pct(law.ct_main_rate)} above ${money(FIXED.ctUpperLimit)}`,
-                      `Marginal relief between: ${num}/${den} of the gap to ${money(FIXED.ctUpperLimit)}`,
-                      "Limits divided by one more than the number of associated companies",
-                      `Full expensing for companies; annual investment allowance ${amount(FIXED.annualInvestmentAllowance)}`,
-                      `Losses brought forward: ${amount(FIXED.lossDeductionsAllowance)} deductions allowance`,
-                    ],
-                  },
-                  Landmark,
-                ],
-                [
-                  "Employer National Insurance",
-                  {
-                    points: [
-                      `${pct(law.employer_ni_rate)} on each employee's pay above ${money(threshold)} a year (${money(law.secondary_threshold_weekly)} a week)`,
-                      `Employment Allowance ${money(law.employment_allowance)} a year`,
-                      "None for a company whose only paid employee is a director",
-                      `Class 1A at ${pct(law.employer_ni_rate)} on benefits in kind`,
-                    ],
-                  },
-                  Users,
-                ],
-                [
-                  "Apprenticeship Levy",
-                  {
-                    points: [`${pct(law.levy_rate)} of the paybill, less a ${money(law.levy_allowance)} allowance`, `So paid only on a paybill above ${amount(levyPoint)}`],
-                  },
-                  GraduationCap,
-                ],
-                [
-                  "VAT",
-                  {
-                    points: [
-                      `${pct(law.vat_rate)} standard, ${pct(FIXED.reducedVatRate)} reduced, 0% zero-rated`,
-                      `Registration above ${money(law.vat_threshold)} of taxable turnover`,
-                      "Exempt sales limit the VAT reclaimed (partial exemption)",
-                    ],
-                  },
-                  Receipt,
-                ],
-                [
-                  "Business rates, England",
-                  {
-                    points: [
-                      `Small business multiplier ${pence(law.small_business_multiplier)}, below ${money(FIXED.smallBusinessLimit)} of rateable value`,
-                      `Standard multiplier ${pence(law.standard_multiplier)}`,
-                      `High-value multiplier ${pence(FIXED.highValueMultiplier)}, from ${money(FIXED.highValueFrom)} of rateable value`,
-                      `Small business rate relief: in full up to ${money(FIXED.sbrrFull)}, tapering to nothing at ${money(FIXED.sbrrEnd)}`,
-                      `Retail, hospitality and leisure multipliers ${pence(FIXED.rhlSmallMultiplier)} (small) and ${pence(FIXED.rhlStandardMultiplier)} (standard)`,
-                      `Transitional Relief Supplement ${pence(FIXED.transitionalSupplement)} for property held before the April 2026 revaluation (Business Rates Information Letter 8/2026)`,
-                      `Their small business rate relief from April 2027: in full up to ${money(FIXED.rhlFull)}, tapering to nothing at ${money(FIXED.rhlEnd)} (Business Rates Information Letter 8/2026)`,
-                    ],
-                  },
-                  Building2,
-                ],
-                ["Scotland, Wales, Northern Ireland", "Each nation's own rates and reliefs, such as Scotland's Small Business Bonus Scheme", MapIcon],
+                [Building2, "Several properties are taken to be the same size: each is rated on its share of the total rateable value"],
+                [CalendarDays, "A property held before April 2026 is taken to have had the same rateable value then: no transitional relief, but the 1p supplement in England"],
+                [Receipt, "VAT on purchases is taken at the standard rate"],
+                [Cpu, "Rules the form does not ask about stay at nothing: Firm rules marks them “In the rules, not on the form”"],
+                [Briefcase, "Groups of companies, beyond the number of associated companies"],
+                [Pause, "Changes in how the firm behaves: every figure is static"],
+                [Info, "Who bears the taxes in the end: customers, staff or owners"],
               ]}
+              className="firm-method-limits"
             />
-          }
-        />
-
-        {/* 6. Not covered */}
-        <MethodSection
-          id={FIRM_METHOD_SECTIONS.notCovered}
-          title="Not covered"
-          summary="Taxes and effects the figures leave out."
-          note={
-            <>
-              <Subhead icon={CircleSlash}>Not in the rules yet</Subhead>
-              <Bullets items={NOT_YET.map((item) => [CircleSlash, item])} className="firm-method-not-yet" />
-              <Subhead icon={AlertTriangle}>Known limits</Subhead>
-              <Bullets
-                items={[
-                  [MapIcon, "Scotland in 2027-28: the intermediate and higher poundage (55.4p and 56.7p) and the new retail, hospitality and leisure reliefs are not in yet; the model carries 2026-27 values"],
-                  [MapIcon, "Wales in 2027-28: multipliers not yet published; the model carries 2026-27 values forward"],
-                  [Building2, "Several properties are taken to be the same size"],
-                  [FlaskConical, "The R&D-intensive SME credit (ERIS) is applied whenever the firm qualifies; in law the firm chooses it"],
-                  [Building, "The 1p supplement is charged alongside small business rate relief, as the model applies it"],
-                ]}
-                className="firm-method-limits"
-              />
-              <Subhead icon={Info}>Also left out</Subhead>
-              <Bullets
-                items={[
-                  [Cpu, "Reliefs in the rules but not on the form, such as group relief, Patent Box, freeports and creative industries"],
-                  [Briefcase, "Groups of companies, beyond the number of associated companies"],
-                  [Pause, "Changes in how the firm behaves: every figure is static"],
-                  [Info, "Who bears the taxes in the end: customers, staff or owners"],
-                ]}
-              />
-            </>
-          }
-        />
-
-        {/* 7. Model version */}
-        <MethodSection
-          id={FIRM_METHOD_SECTIONS.version}
-          title="Model version"
-          summary="PolicyEngine UK's draft firm rules, run locally. This page is a local prototype, not released."
-          note={
-            <>
-              <Subhead icon={GitPullRequest}>Draft pull requests to policyengine-uk</Subhead>
-              <Bullets
-                items={PULL_REQUESTS.map(({ number, title }) => [
-                  GitPullRequest,
-                  <>
-                    <ExternalLink href={`https://github.com/PolicyEngine/policyengine-uk/pull/${number}`}>#{number}</ExternalLink> {title}
-                  </>,
-                ])}
-              />
-              <Subhead icon={Info}>This build</Subhead>
-              <Bullets
-                items={[
-                  [
-                    GitCommitHorizontal,
-                    <>
-                      Rules at commit <code>{RULES_COMMIT}</code>
-                    </>,
-                  ],
-                  ...(meta.model ? [[Cpu, `Service: ${meta.model}`]] : []),
-                  [Clock, "Not released: the rules and this page may change"],
-                ]}
-              />
-            </>
           }
         />
       </div>
@@ -678,74 +440,6 @@ function WorkedExample({ law, builder }) {
               Marginal tax rate <strong>{pct(law.ct_main_rate + num / den)}</strong>: in the marginal relief band, £1 more profit costs {pct(law.ct_main_rate)} + {num}/{den}
             </span>
           </p>
-        </div>
-      }
-    />
-  );
-}
-
-/** Section 4: each area of the rules engine as a card: what the form uses, what is in the rules only, and what is planned. */
-function Coverage() {
-  const onForm = COVERAGE.filter((area) => area.status === "form").length;
-  return (
-    <MethodSection
-      id={FIRM_METHOD_SECTIONS.coverage}
-      title="What the rules engine covers"
-      summary={`${RULES_TOTAL} firm rules across ${COVERAGE.length} areas, reading ${FIRM_INPUTS_TOTAL} firm inputs. The form asks for what ${onForm} of them need.`}
-      lead={
-        <div className="firm-coverage">
-          <p className="firm-coverage-legend">
-            <StatusChip status="form" />
-            <StatusChip status="rules" />
-            <StatusChip status="planned" />
-          </p>
-          <div className="firm-coverage-grid">
-            {COVERAGE.map((area) => {
-              const Icon = TAX_ICONS[area.id] ?? Layers;
-              return (
-                <article
-                  key={area.id}
-                  className="card method-card firm-coverage-card"
-                  style={{ "--tax-colour": TAX_COLOURS[area.id] ?? "var(--pe-gray-400)" }}
-                  aria-labelledby={`firm-coverage-${area.id}`}
-                  data-area={area.id}
-                >
-                  <header className="firm-coverage-head">
-                    <span className="firm-coverage-icon" aria-hidden="true">
-                      <Icon strokeWidth={1.75} />
-                    </span>
-                    <h3 id={`firm-coverage-${area.id}`}>{area.tax}</h3>
-                    <span className="method-tag method-tag-teal firm-coverage-count">
-                      {area.rules} {area.rules === 1 ? "rule" : "rules"}
-                    </span>
-                  </header>
-                  <StatusChip status={area.status} />
-                  {area.covers.length > 0 && (
-                    <>
-                      <Subhead icon={CircleCheck}>On the form</Subhead>
-                      <Bullets items={area.covers.map((item) => [CircleCheck, item])} className="firm-status-form" />
-                    </>
-                  )}
-                  {area.rulesOnly.length > 0 && (
-                    <>
-                      <Subhead icon={Cpu}>In the rules, not on the form</Subhead>
-                      <Bullets items={area.rulesOnly.map((item) => [Cpu, item])} className="firm-status-rules" />
-                    </>
-                  )}
-                  {(area.planned ?? []).length > 0 && (
-                    <>
-                      <Subhead icon={CircleSlash}>Not yet modelled</Subhead>
-                      <Bullets items={area.planned.map((item) => [CircleSlash, item])} className="firm-status-planned" />
-                    </>
-                  )}
-                  <p className="firm-coverage-law">
-                    <BookOpen aria-hidden="true" strokeWidth={1.75} />
-                    <span>{area.law}</span>
-                  </p>
-                </article>
-              );
-            })}
-          </div>
         </div>
       }
     />

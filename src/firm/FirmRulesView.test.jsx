@@ -1,0 +1,124 @@
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import FirmRulesView, { FIRM_RULES_CONTENTS, FIRM_RULES_SECTIONS, RULE_LIMITS } from "./FirmRulesView";
+import { STATUS } from "./firmMethodParts";
+import { COVERAGE, NOT_YET, PULL_REQUESTS, RULES_COMMIT, RULES_TESTS } from "./rulesCoverage";
+import meta from "./fixtures/meta.json";
+
+beforeEach(() => window.history.replaceState(null, "", "/?tab=rules"));
+afterEach(cleanup);
+
+const draw = () => render(<FirmRulesView meta={meta} />);
+const section = (key) => document.getElementById(FIRM_RULES_SECTIONS[key]);
+const text = (key) => section(key).textContent;
+
+describe("the Firm rules tab", () => {
+  it("lists its sections beside them, each section in the page", () => {
+    draw();
+    const nav = screen.getByRole("navigation", { name: "Firm rules contents" });
+    expect(FIRM_RULES_CONTENTS.map(({ title }) => title)).toEqual([
+      "At a glance",
+      "How the rules are built",
+      "What the rules cover",
+      "The rules in 2027-28",
+      "Known limits",
+      "Model version",
+    ]);
+    for (const { id, title } of FIRM_RULES_CONTENTS) {
+      expect(within(nav).getByRole("link", { name: title }).getAttribute("href")).toBe(`#${id}`);
+      expect(document.getElementById(id)?.tagName).toBe("SECTION");
+      expect(screen.getByRole("heading", { level: 2, name: title })).toBeTruthy();
+    }
+  });
+
+  it("sums up the rules engine in a card of facts", () => {
+    draw();
+    const facts = [...section("overview").querySelectorAll(".method-fact")].map((fact) => [fact.querySelector("dt").textContent, fact.querySelector("dd").textContent]);
+    expect(facts.map(([term]) => term)).toEqual(["Model", "Rules", "Inputs", "Law", "Tests", "Status"]);
+    expect(Object.fromEntries(facts).Rules).toBe("126 firm rules across 7 areas");
+    expect(Object.fromEntries(facts).Inputs).toBe("127 facts about a firm that the rules read");
+    expect(Object.fromEntries(facts).Tests).toBe(`${RULES_TESTS.yamlCases} cases worked from the law, and ${RULES_TESTS.pythonTests} further checks`);
+  });
+
+  it("explains how the rules are built in four steps, with parameters and tests in folded topics", () => {
+    draw();
+    const steps = [...section("how").querySelectorAll(".firm-method-steps li")].map((step) => step.querySelector(".firm-method-step-title").textContent);
+    expect(steps).toEqual(["1 A firm", "2 Inputs", "3 Rules", "4 Parameters"]);
+    const topics = [...section("how").querySelectorAll(".disclosure-title")].map((title) => title.textContent);
+    expect(topics).toEqual(["Parameters and the law", "Tests"]);
+    expect(text("how")).toContain(`${RULES_TESTS.yamlCases} worked cases in ${RULES_TESTS.yamlFiles} files`);
+  });
+
+  it("quotes the 2027-28 rules from the model's current law", () => {
+    draw();
+    const rules = text("rates");
+    for (const line of [
+      "19% on profits up to £50,000",
+      "25% above £250,000",
+      "Marginal relief between: 3/200 of the gap to £250,000",
+      "15% on each employee's pay above £5,000 a year (£96 a week)",
+      "Employment Allowance £10,500 a year",
+      "None for a company whose only paid employee is a director",
+      "0.5% of the paybill, less a £15,000 allowance",
+      "So paid only on a paybill above £3m",
+      "20% standard, 5% reduced, 0% zero-rated",
+      "Registration above £90,000 of taxable turnover",
+      "Small business multiplier 44.7p, below £51,000 of rateable value",
+      "Standard multiplier 49.7p",
+      "High-value multiplier 52.5p, from £500,000 of rateable value",
+      "Small business rate relief: in full up to £12,000, tapering to nothing at £15,000",
+      "Retail, hospitality and leisure multipliers 39.5p (small) and 44.5p (standard)",
+      "Transitional Relief Supplement 1p for property held before the April 2026 revaluation (Business Rates Information Letter 8/2026)",
+      "Their small business rate relief from April 2027: in full up to £18,000, tapering to nothing at £21,000 (Business Rates Information Letter 8/2026)",
+    ]) {
+      expect(rules).toContain(line);
+    }
+  });
+
+  it("shows what the rules engine covers, an area a card, with its rules, status and law", () => {
+    draw();
+    expect(text("coverage")).toContain("The calculator's form asks for what 5 of the 7 areas need; the rest are in the rules only.");
+    const legend = section("coverage").querySelector(".firm-coverage-legend");
+    expect([...legend.querySelectorAll(".firm-status")].map((chip) => chip.textContent)).toEqual(Object.values(STATUS).map(({ label }) => label));
+    const cards = [...section("coverage").querySelectorAll(".firm-coverage-card")];
+    expect(cards.map((card) => card.dataset.area)).toEqual(COVERAGE.map((area) => area.id));
+    for (const [index, area] of COVERAGE.entries()) {
+      const card = cards[index];
+      expect(card.querySelector("h3").textContent).toBe(area.tax);
+      expect(card.querySelector(".firm-coverage-count").textContent).toBe(`${area.rules} ${area.rules === 1 ? "rule" : "rules"}`);
+      expect(card.querySelector(".firm-coverage-head > .firm-coverage-icon svg")).toBeTruthy();
+      expect(card.querySelector(":scope > .firm-status").dataset.status).toBe(area.status);
+      expect(card.querySelectorAll(".firm-status-form li")).toHaveLength(area.covers.length);
+      expect(card.querySelectorAll(".firm-status-rules li")).toHaveLength(area.rulesOnly.length);
+      expect(card.querySelectorAll(".firm-status-planned li")).toHaveLength((area.planned ?? []).length);
+      expect(card.querySelector(".firm-coverage-law").textContent).toBe(area.law);
+    }
+  });
+
+  it("lists what the rules do not cover yet, sole traders' income tax first, and where they depart from the law", () => {
+    draw();
+    const items = [...section("limits").querySelectorAll(".firm-method-not-yet li")].map((item) => item.textContent);
+    expect(items).toEqual(NOT_YET);
+    expect(items[0]).toMatch(/^Income tax and Class 4 National Insurance on the profits of sole traders and partnerships/);
+    const limits = [...section("limits").querySelectorAll(".firm-method-limits li")].map((item) => item.textContent);
+    expect(limits).toHaveLength(RULE_LIMITS.length);
+    expect(limits[0]).toContain("55.4p and 56.7p");
+    expect(limits.join(" ")).toMatch(/Wales.*2026-27.*ERIS.*supplement/);
+  });
+
+  it("names the model version: the draft pull requests, the commit, and that it is not released", () => {
+    draw();
+    const links = within(section("version")).getAllByRole("link").filter((link) => link.getAttribute("target") === "_blank");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(PULL_REQUESTS.map(({ number }) => `https://github.com/PolicyEngine/policyengine-uk/pull/${number}`));
+    expect(links.every((link) => link.getAttribute("target") === "_blank")).toBe(true);
+    expect(section("version").querySelector("code").textContent).toBe(RULES_COMMIT);
+    expect(text("version")).toContain("This page is a local prototype, not released.");
+  });
+
+  it("speaks of current law only: no policies, and true minus signs", () => {
+    draw();
+    const page = screen.getByTestId("firm-rules").textContent;
+    expect(page).not.toMatch(/\bpolic(y|ies)\b/i);
+    expect(page).not.toMatch(/\s-\s|-£/);
+  });
+});

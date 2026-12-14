@@ -21,7 +21,7 @@ The page layout comes from the household calculator in [PolicyEngine/uk-scottish
 
 | Path | What |
 |---|---|
-| `src/firm/` | The firm calculator: the form, result card, charts, sector position, and the Firm data and Methodology tabs |
+| `src/firm/` | The firm calculator: the form, result card, charts, sector position, and the Firm rules, Firm data and Methodology tabs |
 | `src/firm/firmDataSummary.json` | The Firm data tab's figures: totals, the calibration fit and checks, from one firm build; aggregates only |
 | `src/firm/fixtures/` | Saved service answers used by the tests |
 | `api/firm_api.py` | Maps the form's answers to policyengine-uk firm inputs, runs the simulation, and builds the result, the sweeps across profit and the sector position |

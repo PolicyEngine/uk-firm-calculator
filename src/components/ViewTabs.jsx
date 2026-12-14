@@ -12,6 +12,7 @@ export const TAB_ICONS = {
   methodology: "book",
   calculator: "building",
   data: "database",
+  rules: "scale",
 };
 
 /**

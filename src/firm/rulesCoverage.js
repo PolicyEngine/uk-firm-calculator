@@ -1,5 +1,5 @@
 /**
- * What PolicyEngine UK's firm rules engine covers, for the Methodology tab.
+ * What PolicyEngine UK's firm rules engine covers, for the Firm rules tab.
  *
  * Counts are the firm-level rules (variables with a formula) in each area,
  * read from the model at commit cb2f09c94 (13 December 2026). The rules
@@ -137,3 +137,10 @@ export const NOT_YET = [
   "Stamp duty land tax on business property",
   "The bank levy",
 ];
+
+/**
+ * The firm tests at RULES_COMMIT: YAML cases that give a firm's inputs
+ * (a `firms` block or firm_ inputs), and the Python tests in
+ * tests/test_firm_*.py.
+ */
+export const RULES_TESTS = { yamlCases: 513, yamlFiles: 48, pythonTests: 149, pythonFiles: 8 };
