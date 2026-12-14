@@ -92,7 +92,7 @@ export const COVERAGE = [
       "England: the 1p Transitional Relief Supplement for property held before the 2026 revaluation",
       "Scotland: poundage and the Small Business Bonus Scheme",
       "Wales and Northern Ireland: their own multipliers and reliefs",
-      "Mandatory charitable relief, and empty property",
+      "Mandatory charitable relief and empty property relief",
     ],
     rulesOnly: [
       "Several properties, and transitional relief after the 2026 revaluation",

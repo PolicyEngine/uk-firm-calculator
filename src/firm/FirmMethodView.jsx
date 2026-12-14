@@ -295,7 +295,7 @@ export default function FirmMethodView({ meta }) {
                 [Building2, "Several properties are taken to be the same size: each is rated on its share of the total rateable value"],
                 [CalendarDays, "A property held before April 2026 is taken to have had the same rateable value then: no transitional relief, but the 1p supplement in England"],
                 [Receipt, "VAT on purchases is taken at the standard rate"],
-                [Cpu, "Rules the form does not ask about stay at nothing: Firm rules marks them “In the rules, not on the form”"],
+                [Cpu, "Anything the form does not ask about is taken as nil: Firm rules marks these “In the rules, not on the form”"],
                 [Briefcase, "Groups of companies, beyond the number of associated companies"],
                 [Pause, "Changes in how the firm behaves: every figure is static"],
                 [Info, "Who bears the taxes in the end: customers, staff or owners"],

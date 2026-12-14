@@ -72,7 +72,7 @@ export default function FirmDashboard() {
           <div className={`title-row ${tabsStuck ? "is-stuck" : ""}`}>
             <div className="title-head">
               <TitleMark />
-              <h1>UK firm calculator 2027-28</h1>
+              <h1>UK firm analysis dashboard</h1>
             </div>
           </div>
           <div ref={tabsSentinelRef} className="view-tabs-sentinel" aria-hidden="true" />

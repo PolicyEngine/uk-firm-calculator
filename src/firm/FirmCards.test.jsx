@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Building2 } from "lucide-react";
 import FirmCards, { FIRM_ICONS, NOT_VAT_REGISTERED, firmIcon } from "./FirmCards";
-import { TAX_COLOURS } from "./firmData";
+import { STATIC_ONLY_MESSAGE, TAX_COLOURS } from "./firmData";
 import fixture from "./fixtures/examples.json";
 
 afterEach(cleanup);
@@ -336,5 +336,13 @@ describe("the cards folded into a strip", () => {
     expect(document.activeElement).toBe(chip(/^Builder/));
     redraw();
     expect(document.activeElement).toBe(screen.getByTestId("firm-yours"));
+  });
+
+  it("offers only the examples where there is no service: a note in place of Your firm, and no Your firm chip", () => {
+    draw({ onYours: null });
+    expect(screen.getByText("Choose one of the example firms below.")).toBeTruthy();
+    expect(screen.queryByTestId("firm-yours")).toBeNull();
+    expect(screen.getByTestId("firm-yours-offline").textContent).toBe(STATIC_ONLY_MESSAGE);
+    expect(document.querySelector(".household-chip.is-yours")).toBeNull();
   });
 });

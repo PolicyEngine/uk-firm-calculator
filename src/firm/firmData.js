@@ -16,6 +16,7 @@ import { CHART_COLOURS } from "../utils/chartTheme";
  */
 import { MINUS, money, signedMoney } from "../components/household/singleYear";
 import { CHART_VIEWS } from "../components/household/chartViews";
+import { basePath } from "../lib/basePath.json";
 
 export { MINUS, money, signedMoney, CHART_VIEWS };
 
@@ -25,7 +26,35 @@ export const YEAR_LABEL = "2027-28";
 export const API_URL =
   (typeof process !== "undefined" && process.env.NEXT_PUBLIC_FIRM_API_URL) || "http://localhost:3062";
 
+/**
+ * The shared copy (NEXT_PUBLIC_FIRM_STATIC=1) has no service: it reads the
+ * service's answers for the example firms, saved by api/build_static.py
+ * into public/firm-static. Only those firms can be shown.
+ */
+export const STATIC = typeof process !== "undefined" && process.env.NEXT_PUBLIC_FIRM_STATIC === "1";
+const STATIC_DIR = `${basePath}/firm-static`;
+export const STATIC_ONLY_MESSAGE = "This shared copy shows the example firms only. Entering your own firm needs the calculator service, which is not online yet.";
+
+/** A firm's answers as one string, whatever the order of their keys. */
+const answersKey = (inputs) => JSON.stringify(Object.keys(inputs).sort().map((key) => [key, inputs[key]]));
+
+async function readStatic(file) {
+  const response = await fetch(`${STATIC_DIR}/${file}`);
+  if (!response.ok) throw new Error(STATIC_ONLY_MESSAGE);
+  return response.json();
+}
+
+async function callStatic(path, body) {
+  if (path === "/meta") return readStatic("meta.json");
+  if (path === "/examples") return readStatic("examples.json");
+  const meta = await readStatic("meta.json");
+  const example = meta.examples.find((row) => answersKey(row.inputs) === answersKey(body.inputs));
+  if (!example) throw new Error(STATIC_ONLY_MESSAGE);
+  return readStatic(`calculate-${example.id}-${body.sweep}.json`);
+}
+
 async function call(path, body) {
+  if (STATIC) return callStatic(path, body);
   const response = await fetch(`${API_URL}${path}`, body
     ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
     : undefined);

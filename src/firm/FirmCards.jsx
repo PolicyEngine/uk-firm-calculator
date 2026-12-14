@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, BedDouble, Briefcase, Building2, ChevronDown, Coffee, Cog, FlaskConical, Hammer, LayoutGrid, Store, Wrench } from "lucide-react";
 import SectionHeading from "../components/SectionHeading";
 import Tip from "../components/Tip";
-import { BORNE_IDS, TAX_COLOURS, TAX_LABELS, YEAR_LABEL, money } from "./firmData";
+import { BORNE_IDS, STATIC_ONLY_MESSAGE, TAX_COLOURS, TAX_LABELS, YEAR_LABEL, money } from "./firmData";
 import { UNINCORPORATED } from "./firmInputs";
 import "../components/household/Household.css";
 
@@ -293,7 +293,7 @@ export default function FirmCards({
   return (
     <section className={`household-cards ${folded ? "is-folded" : ""}`.trim()} aria-label="Choose a firm" aria-busy={loading || undefined}>
       <div className="household-cards-head">
-        <SectionHeading icon="building" title="Choose a firm" subtitle="Enter your own firm, or start from an example below." />
+        <SectionHeading icon="building" title="Choose a firm" subtitle={onYours ? "Enter your own firm, or start from an example below." : "Choose one of the example firms below."} />
         {chosen && (
           <button
             type="button"
@@ -325,7 +325,13 @@ export default function FirmCards({
       />
       <div ref={gridRef} className={`household-cards-fold ${folded ? "" : "is-open"}`.trim()} aria-hidden={folded || undefined} inert={folded || undefined}>
         <div className="household-cards-fold-inner">
-          <YourFirmCard selected={yoursSelected} formOpen={formOpen} formId={formId} total={yoursTotal} yearLabel={yearLabel} onClick={() => choose(onYours)} />
+          {onYours ? (
+            <YourFirmCard selected={yoursSelected} formOpen={formOpen} formId={formId} total={yoursTotal} yearLabel={yearLabel} onClick={() => choose(onYours)} />
+          ) : (
+            <p className="household-yours firm-yours-offline" data-testid="firm-yours-offline">
+              {STATIC_ONLY_MESSAGE}
+            </p>
+          )}
           <div className="household-cards-grid" id="firm-cards-grid" role="group" aria-label="Example firms">
             {cards.map(({ example, Icon, facts }, index) => (
               <ExampleCard
@@ -404,7 +410,8 @@ function YourFirmCard({ selected, formOpen, formId, total, yearLabel, onClick })
  */
 function FirmStrip({ ref, cards, value, yoursTotal, yoursSelected, formId, shown, onYours, onChoose }) {
   const items = [
-    { id: null, label: "Your firm", short: "Your firm", Icon: Building2, total: yoursTotal, accent: null },
+    // No Your firm chip where there is no service to work it out
+    ...(onYours ? [{ id: null, label: "Your firm", short: "Your firm", Icon: Building2, total: yoursTotal, accent: null }] : []),
     ...cards.map(({ example, Icon, facts }) => ({
       id: example.id,
       label: example.title,
@@ -414,7 +421,7 @@ function FirmStrip({ ref, cards, value, yoursTotal, yoursSelected, formId, shown
       accent: facts.accent,
     })),
   ];
-  const selected = yoursSelected ? 0 : items.findIndex((item) => item.id !== null && item.id === value);
+  const selected = yoursSelected && onYours ? 0 : items.findIndex((item) => item.id !== null && item.id === value);
   // The chip Tab lands on: the chosen one, until the arrow keys move on
   const [moved, setMoved] = useState({ from: selected, index: null });
   const focus = moved.from === selected && moved.index !== null ? moved.index : Math.max(0, selected);

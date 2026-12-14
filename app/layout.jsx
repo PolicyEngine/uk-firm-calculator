@@ -26,7 +26,7 @@ const inter = localFont({
 // Pre-release title and robots noindex until the release switch
 // (src/lib/release.mjs) is set at G4 on the day.
 export const metadata = {
-  title: "UK firm calculator 2027-28 | PolicyEngine (local prototype)",
+  title: "UK firm analysis dashboard | PolicyEngine (prototype)",
   description: "How illustrative tax policies change a UK firm's taxes in 2027-28, on PolicyEngine UK's draft firm rules.",
   robots: { index: false, follow: false },
 };

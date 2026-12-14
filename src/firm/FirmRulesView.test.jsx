@@ -55,12 +55,12 @@ describe("the Firm rules tab", () => {
     for (const line of [
       "19% on profits up to £50,000",
       "25% above £250,000",
-      "Marginal relief between: 3/200 of the gap to £250,000",
+      "Marginal relief between the two: 3/200 of the gap to £250,000",
       "15% on each employee's pay above £5,000 a year (£96 a week)",
       "Employment Allowance £10,500 a year",
       "None for a company whose only paid employee is a director",
       "0.5% of the paybill, less a £15,000 allowance",
-      "So paid only on a paybill above £3m",
+      "So it is paid only on a paybill above £3m",
       "20% standard, 5% reduced, 0% zero-rated",
       "Registration above £90,000 of taxable turnover",
       "Small business multiplier 44.7p, below £51,000 of rateable value",
@@ -69,7 +69,7 @@ describe("the Firm rules tab", () => {
       "Small business rate relief: in full up to £12,000, tapering to nothing at £15,000",
       "Retail, hospitality and leisure multipliers 39.5p (small) and 44.5p (standard)",
       "Transitional Relief Supplement 1p for property held before the April 2026 revaluation (Business Rates Information Letter 8/2026)",
-      "Their small business rate relief from April 2027: in full up to £18,000, tapering to nothing at £21,000 (Business Rates Information Letter 8/2026)",
+      "For these properties, small business rate relief from April 2027: in full up to £18,000, tapering to nothing at £21,000 (Business Rates Information Letter 8/2026)",
     ]) {
       expect(rules).toContain(line);
     }
@@ -112,7 +112,7 @@ describe("the Firm rules tab", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual(PULL_REQUESTS.map(({ number }) => `https://github.com/PolicyEngine/policyengine-uk/pull/${number}`));
     expect(links.every((link) => link.getAttribute("target") === "_blank")).toBe(true);
     expect(section("version").querySelector("code").textContent).toBe(RULES_COMMIT);
-    expect(text("version")).toContain("This page is a local prototype, not released.");
+    expect(text("version")).toContain("This page is a prototype, not released.");
   });
 
   it("speaks of current law only: no policies, and true minus signs", () => {

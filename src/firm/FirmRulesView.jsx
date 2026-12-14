@@ -67,10 +67,10 @@ const amount = (value) => (Math.abs(value) >= 1_000_000 ? `£${(value / 1_000_00
 
 /** The rules' own limits: where the model departs from the law for 2027-28. */
 export const RULE_LIMITS = [
-  [MapIcon, "Scotland in 2027-28: the intermediate and higher poundage (55.4p and 56.7p) and the new retail, hospitality and leisure reliefs are not in yet; the model carries 2026-27 values"],
-  [MapIcon, "Wales in 2027-28: multipliers not yet published; the model carries 2026-27 values forward"],
+  [MapIcon, "Scotland in 2027-28: the intermediate and higher poundage (55.4p and 56.7p) and the new retail, hospitality and leisure reliefs are not in yet; the model carries the 2026-27 values forward"],
+  [MapIcon, "Wales in 2027-28: the multipliers are not yet published; the model carries the 2026-27 values forward"],
   [Cpu, "The R&D-intensive SME credit (ERIS) is applied whenever the firm qualifies; in law the firm chooses it"],
-  [Building2, "The 1p supplement is charged alongside small business rate relief, as the model applies it"],
+  [Building2, "The model charges the 1p supplement on property that also gets small business rate relief"],
 ];
 
 /**
@@ -178,7 +178,7 @@ export default function FirmRulesView({ meta }) {
                     points: [
                       `${pct(law.small_profits_rate)} on profits up to ${money(FIXED.ctLowerLimit)}`,
                       `${pct(law.ct_main_rate)} above ${money(FIXED.ctUpperLimit)}`,
-                      `Marginal relief between: ${num}/${den} of the gap to ${money(FIXED.ctUpperLimit)}`,
+                      `Marginal relief between the two: ${num}/${den} of the gap to ${money(FIXED.ctUpperLimit)}`,
                       "Limits divided by one more than the number of associated companies",
                       `Full expensing for companies; annual investment allowance ${amount(FIXED.annualInvestmentAllowance)}`,
                       `Losses brought forward: ${amount(FIXED.lossDeductionsAllowance)} deductions allowance`,
@@ -201,7 +201,7 @@ export default function FirmRulesView({ meta }) {
                 [
                   "Apprenticeship Levy",
                   {
-                    points: [`${pct(law.levy_rate)} of the paybill, less a ${money(law.levy_allowance)} allowance`, `So paid only on a paybill above ${amount(levyPoint)}`],
+                    points: [`${pct(law.levy_rate)} of the paybill, less a ${money(law.levy_allowance)} allowance`, `So it is paid only on a paybill above ${amount(levyPoint)}`],
                   },
                   GraduationCap,
                 ],
@@ -226,7 +226,7 @@ export default function FirmRulesView({ meta }) {
                       `Small business rate relief: in full up to ${money(FIXED.sbrrFull)}, tapering to nothing at ${money(FIXED.sbrrEnd)}`,
                       `Retail, hospitality and leisure multipliers ${pence(FIXED.rhlSmallMultiplier)} (small) and ${pence(FIXED.rhlStandardMultiplier)} (standard)`,
                       `Transitional Relief Supplement ${pence(FIXED.transitionalSupplement)} for property held before the April 2026 revaluation (Business Rates Information Letter 8/2026)`,
-                      `Their small business rate relief from April 2027: in full up to ${money(FIXED.rhlFull)}, tapering to nothing at ${money(FIXED.rhlEnd)} (Business Rates Information Letter 8/2026)`,
+                      `For these properties, small business rate relief from April 2027: in full up to ${money(FIXED.rhlFull)}, tapering to nothing at ${money(FIXED.rhlEnd)} (Business Rates Information Letter 8/2026)`,
                     ],
                   },
                   Building2,
@@ -256,7 +256,7 @@ export default function FirmRulesView({ meta }) {
         <MethodSection
           id={FIRM_RULES_SECTIONS.version}
           title="Model version"
-          summary="PolicyEngine UK's draft firm rules, run locally. This page is a local prototype, not released."
+          summary="PolicyEngine UK's draft firm rules. This page is a prototype, not released."
           note={
             <>
               <Subhead icon={GitPullRequest}>Draft pull requests to policyengine-uk</Subhead>
@@ -296,7 +296,7 @@ function Coverage() {
     <MethodSection
       id={FIRM_RULES_SECTIONS.coverage}
       title="What the rules cover"
-      summary={`An area a card. The calculator's form asks for what ${onForm} of the ${COVERAGE.length} areas need; the rest are in the rules only.`}
+      summary={`One card for each area. The calculator's form asks for what ${onForm} of the ${COVERAGE.length} areas need; the rest are in the rules only.`}
       lead={
         <div className="firm-coverage">
           <p className="firm-coverage-legend">

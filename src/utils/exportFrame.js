@@ -17,7 +17,7 @@
  */
 import { CHART_COLOURS } from "./chartTheme";
 
-export const EXPORT_SOURCE = "Source: PolicyEngine UK draft firm rules, UK firm calculator 2027-28 (local prototype)";
+export const EXPORT_SOURCE = "Source: PolicyEngine UK draft firm rules, UK firm analysis dashboard (prototype)";
 
 // The dashboard's face (Inter), then the system faces it falls back to
 export const EXPORT_FONT = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";

@@ -6,7 +6,7 @@ import AcrossProfit from "./AcrossProfit";
 import FirmSectorPosition from "./FirmSectorPosition";
 import useFirmImpact from "./useFirmImpact";
 import { DEFAULT_INPUTS, inputProblems, inputWarnings } from "./firmInputs";
-import { fetchExamples, YEAR_LABEL } from "./firmData";
+import { fetchExamples, STATIC, YEAR_LABEL } from "./firmData";
 import { land } from "../components/household/householdScroll";
 import "../components/household/Household.css";
 
@@ -106,7 +106,7 @@ export default function FirmView({ meta }) {
         onChoose={chooseExample}
         formOpen={formOpen}
         formId={formOpen ? FORM_PANEL_ID : undefined}
-        onYours={chooseYours}
+        onYours={STATIC ? null : chooseYours}
         yoursTotal={yoursTotal}
         yoursSelected={exampleId === null && (formOpen || asked)}
         chosen={exampleId !== null || formOpen || asked}

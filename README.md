@@ -1,4 +1,4 @@
-# UK firm calculator 2027-28
+# UK firm analysis dashboard
 
 An experimental PolicyEngine calculator for firms. Enter a firm, or pick one of eight example firms, to see what it pays in tax in 2027-28 under current law:
 
@@ -72,3 +72,7 @@ The folder holds the build's `uk_firms.parquet`, `uk_firms.receipt.json` and `ch
 ## Licence
 
 AGPL-3.0, as for the other PolicyEngine dashboards.
+
+## Shared copy (examples only)
+
+The shared copy on Vercel has no calculator service: it is built with `NEXT_PUBLIC_FIRM_STATIC=1` and reads the service's saved answers for the example firms from `public/firm-static`. To refresh them, start the service and run `python api/build_static.py`. Entering your own firm needs the service.

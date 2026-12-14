@@ -1,0 +1,6 @@
+# The shared copy is the front end alone (NEXT_PUBLIC_FIRM_STATIC=1): the
+# Python service in api/ is not deployed, and Vercel would take its .py files
+# for functions.
+api/
+.next/
+node_modules/
