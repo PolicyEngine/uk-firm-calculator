@@ -1,0 +1,35 @@
+/* The firm's result card (FirmResult.jsx): what the household's
+   HouseholdResult.css lacks, the table's "Full breakdown" fold at the
+   card's foot. Colours are tokens only. */
+
+.result-card .firm-breakdown-fold + .result-card-about {
+  margin-top: 0;
+}
+
+/* The table inside the fold: no card of its own */
+.firm-breakdown.breakdown-card {
+  padding: 0;
+}
+
+.firm-breakdown-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.firm-breakdown-head .breakdown-tab-line {
+  margin: 0;
+}
+
+.firm-breakdown-notes {
+  margin: 14px 0 0;
+  font-size: var(--fs-caption);
+  color: var(--pe-gray-600);
+}
+
+/* The details follow the result card as a grid row, and the layout's 48px
+   row gap already spaces them: no second 48px (32px on phones) on top */
+.household-results.firm-details .single-year-details {
+  margin-top: 0;
+}

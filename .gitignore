@@ -1,0 +1,11 @@
+.DS_Store
+.env*
+.next/
+.vercel
+build/
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

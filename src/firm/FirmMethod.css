@@ -1,0 +1,448 @@
+/* ------------------------------------------------------------------
+   The firm calculator's Methodology tab. The layout, sections, topics,
+   facts, tags and lists are the reference's own (components/methodology/
+   Methodology.css); this adds only what the firm page has beyond them:
+   the steps, the status chips, the coverage cards and the worked example.
+   ------------------------------------------------------------------ */
+
+/* Icons inside the reference's tags (status chips, rule counts) */
+.firm-method .method-tag svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+/* A folded topic's title with its icon */
+.firm-topic-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.firm-topic-title svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--pe-teal-700);
+}
+
+/* Lines with an icon each: a little more air than a paragraph's list */
+.firm-method .method-card .firm-method-bullets {
+  margin: 0;
+}
+
+.firm-method .method-card .firm-method-bullets li + li {
+  margin-top: 6px;
+}
+
+.firm-method .method-topic .disclosure-content > .firm-method-bullets,
+.firm-method .method-topic .disclosure-content > .method-glossary {
+  margin-top: 4px;
+}
+
+/* The four steps of a calculation, side by side, numbered */
+.firm-method-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.firm-method-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.firm-method-step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--pe-teal-700);
+  background: var(--pe-teal-50);
+  border: 1px solid var(--pe-teal-100);
+  border-radius: 50%;
+}
+
+.firm-method-step-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.firm-method-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--pe-gray-600);
+}
+
+.firm-method-step-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--pe-gray-900);
+}
+
+.firm-method-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  color: var(--pe-teal-800);
+  background: var(--pe-teal-50);
+  border-radius: 50%;
+}
+
+/* The worked example (.method-card p zeroes margins, hence the
+   .method-card prefix on the paragraphs below): one card, a mini-card a tax, then the totals and each tax's share */
+.method-card .firm-example-firm {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--pe-gray-500);
+}
+
+.firm-example-firm svg,
+.firm-example-sum svg,
+.firm-example-marginal svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--pe-teal-700);
+}
+
+.firm-example {
+  container-type: inline-size;
+}
+
+/* Two by two in the page's column; four across where the card is wide enough for each line of working */
+.firm-example-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@container (min-width: 1260px) {
+  .firm-example-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 440px) {
+  .firm-example-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.firm-example-tax {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--pe-gray-50);
+  border: 1px solid var(--card-border);
+  border-top: 3px solid var(--tax-colour);
+  border-radius: 10px;
+}
+
+.firm-example-tax-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--pe-gray-900);
+}
+
+.firm-example-tax-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: color-mix(in oklab, var(--tax-colour) 55%, var(--pe-gray-900));
+  background: color-mix(in srgb, var(--tax-colour) 15%, var(--pe-surface));
+  border-radius: 50%;
+}
+
+.firm-example-tax-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.firm-example-working {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--pe-gray-600);
+}
+
+.firm-example-amount {
+  margin: auto 0 0;
+  padding-top: 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--pe-gray-900);
+}
+
+.firm-example-total {
+  display: flex;
+  flex-wrap: wrap;
+  /* Each total's label on one line, the VAT working hanging below */
+  align-items: flex-start;
+  gap: 8px 18px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--pe-teal-50);
+  border-radius: 10px;
+}
+
+.firm-example-sum {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 6px;
+  margin: 0;
+  font-size: var(--fs-micro);
+  color: var(--pe-gray-600);
+}
+
+.firm-example-sum svg {
+  margin-top: 0;
+}
+
+.firm-example-sum strong,
+.firm-example-sum-working {
+  grid-column: 2;
+}
+
+.firm-example-sum strong {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--pe-gray-900);
+}
+
+.firm-example-sum-main strong {
+  color: var(--pe-teal-800);
+}
+
+.firm-example-sum-working {
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--pe-gray-500);
+}
+
+.firm-example-op {
+  align-self: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--pe-gray-400);
+}
+
+.firm-example-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.firm-example-bar span {
+  flex-basis: 0;
+  min-width: 2px;
+}
+
+.method-card .firm-example-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  font-size: var(--fs-micro);
+  color: var(--pe-gray-600);
+}
+
+.firm-example-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.firm-example-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.method-card .firm-example-marginal {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--pe-gray-600);
+}
+
+.firm-example-marginal strong {
+  color: var(--pe-gray-900);
+}
+
+.firm-method .firm-method-rules .method-points {
+  font-variant-numeric: tabular-nums;
+}
+
+/* What the rules engine covers: the legend, then a card for each area */
+.firm-coverage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.firm-coverage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.firm-coverage-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* The tax's colour as a hairline along the top, as the example cards have it */
+.firm-coverage-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--tax-colour);
+  opacity: 0.7;
+}
+
+.firm-coverage-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.firm-coverage-head h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--pe-gray-900);
+}
+
+.firm-coverage-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: color-mix(in oklab, var(--tax-colour) 55%, var(--pe-gray-900));
+  background: color-mix(in srgb, var(--tax-colour) 15%, var(--pe-surface));
+  border-radius: 50%;
+}
+
+.firm-coverage-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.firm-coverage-count {
+  flex: none;
+}
+
+.firm-coverage-card .method-subhead {
+  margin: 14px 0 6px;
+}
+
+.firm-coverage-card .firm-method-bullets {
+  font-size: var(--fs-small);
+}
+
+/* Each group's bullets in its status's colour */
+.firm-method .method-card .firm-status-rules svg {
+  color: var(--pe-gray-500);
+}
+
+.firm-method .method-card .firm-status-planned svg,
+.firm-method .method-card .firm-method-not-yet svg {
+  color: var(--pe-gray-400);
+}
+
+.firm-coverage-law {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: auto 0 0;
+  padding-top: 14px;
+  font-size: var(--fs-caption, 0.8125rem);
+  line-height: 1.5;
+  color: var(--pe-gray-500);
+}
+
+.firm-coverage-law svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+
+@media (max-width: 1100px) {
+  .firm-method-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .firm-coverage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .firm-method-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A card that opens with a small heading: no gap above it */
+.firm-method .method-card > .method-subhead:first-child {
+  margin-top: 0;
+}

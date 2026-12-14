@@ -1,0 +1,555 @@
+{
+ "examples": [
+  {
+   "id": "cafe",
+   "icon": "coffee",
+   "title": "Caf\u00e9 with 6 staff",
+   "short": "Caf\u00e9",
+   "description": "Independent caf\u00e9 in Manchester. \u00a3320,000 turnover, \u00a3125,000 paybill, \u00a335,000 profit, rateable value \u00a318,000 (retail, hospitality and leisure).",
+   "inputs": {
+    "sector": "I",
+    "region": "NORTH_WEST",
+    "turnover": 320000,
+    "zero_rated_share": 0.3,
+    "vatable_purchases": 110000,
+    "employees": 6,
+    "paybill": 125000,
+    "profit": 35000,
+    "rateable_value": 18000,
+    "rhl_property": true
+   },
+   "totals": {
+    "borne": {
+     "baseline": 10400.0,
+     "reform": 10400.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 22800.0,
+     "reform": 22800.0,
+     "change": 0.0
+    },
+    "all": {
+     "baseline": 33200.0,
+     "reform": 33200.0,
+     "change": 0.0
+    }
+   },
+   "taxes": {
+    "corporation_tax": {
+     "baseline": 6650.0,
+     "reform": 6650.0,
+     "change": 0.0
+    },
+    "employer_ni": {
+     "baseline": 3750.0,
+     "reform": 3750.0,
+     "change": 0.0
+    },
+    "apprenticeship_levy": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "business_rates": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "other": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 22800.0,
+     "reform": 22800.0,
+     "change": 0.0
+    }
+   },
+   "biggest": null
+  },
+  {
+   "id": "consultancy",
+   "icon": "briefcase",
+   "title": "One-person consultancy",
+   "short": "Consultancy",
+   "description": "Single-director company in Bristol. \u00a395,000 turnover, director's salary \u00a312,570, \u00a370,000 profit, works from home.",
+   "inputs": {
+    "sector": "M",
+    "region": "SOUTH_WEST",
+    "single_director": true,
+    "turnover": 95000,
+    "vatable_purchases": 5000,
+    "employees": 1,
+    "paybill": 12570,
+    "profit": 70000,
+    "rateable_value": 0
+   },
+   "totals": {
+    "borne": {
+     "baseline": 15935.5,
+     "reform": 15935.5,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 18000.0,
+     "reform": 18000.0,
+     "change": 0.0
+    },
+    "all": {
+     "baseline": 33935.5,
+     "reform": 33935.5,
+     "change": 0.0
+    }
+   },
+   "taxes": {
+    "corporation_tax": {
+     "baseline": 14800.0,
+     "reform": 14800.0,
+     "change": 0.0
+    },
+    "employer_ni": {
+     "baseline": 1135.5,
+     "reform": 1135.5,
+     "change": 0.0
+    },
+    "apprenticeship_levy": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "business_rates": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "other": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 18000.0,
+     "reform": 18000.0,
+     "change": 0.0
+    }
+   },
+   "biggest": null
+  },
+  {
+   "id": "builder",
+   "icon": "hammer",
+   "title": "Builder with 15 staff",
+   "short": "Builder",
+   "description": "Construction firm in Leeds. \u00a32.4m turnover, \u00a3600,000 paybill, \u00a3180,000 profit, \u00a3120,000 of new vans and plant, yard at \u00a325,000 rateable value.",
+   "inputs": {
+    "sector": "F",
+    "region": "YORKSHIRE",
+    "turnover": 2400000,
+    "vatable_purchases": 1300000,
+    "employees": 15,
+    "paybill": 600000,
+    "profit": 180000,
+    "plant_machinery": 120000,
+    "rateable_value": 25000
+   },
+   "totals": {
+    "borne": {
+     "baseline": 91825.0,
+     "reform": 91825.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 220000.0,
+     "reform": 220000.0,
+     "change": 0.0
+    },
+    "all": {
+     "baseline": 311825.0,
+     "reform": 311825.0,
+     "change": 0.0
+    }
+   },
+   "taxes": {
+    "corporation_tax": {
+     "baseline": 12150.0,
+     "reform": 12150.0,
+     "change": 0.0
+    },
+    "employer_ni": {
+     "baseline": 68250.0,
+     "reform": 68250.0,
+     "change": 0.0
+    },
+    "apprenticeship_levy": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "business_rates": {
+     "baseline": 11425.0,
+     "reform": 11425.0,
+     "change": 0.0
+    },
+    "other": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 220000.0,
+     "reform": 220000.0,
+     "change": 0.0
+    }
+   },
+   "biggest": null
+  },
+  {
+   "id": "tech",
+   "icon": "flask",
+   "title": "Tech start-up doing R&D",
+   "short": "Tech start-up",
+   "description": "SME software firm in Cambridge, 25 staff. \u00a31.5m turnover, \u00a31.6m paybill, \u00a3300,000 of R&D, making a \u00a3150,000 loss.",
+   "inputs": {
+    "sector": "J",
+    "region": "EAST_OF_ENGLAND",
+    "turnover": 1500000,
+    "vatable_purchases": 200000,
+    "employees": 25,
+    "paybill": 1600000,
+    "profit": -150000,
+    "rd_spend": 300000,
+    "is_sme": true,
+    "rateable_value": 60000
+   },
+   "totals": {
+    "borne": {
+     "baseline": 192570.02,
+     "reform": 192570.02,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 260000.0,
+     "reform": 260000.0,
+     "change": 0.0
+    },
+    "all": {
+     "baseline": 452570.0,
+     "reform": 452570.0,
+     "change": 0.0
+    }
+   },
+   "taxes": {
+    "corporation_tax": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "employer_ni": {
+     "baseline": 210750.02,
+     "reform": 210750.02,
+     "change": 0.0
+    },
+    "apprenticeship_levy": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "business_rates": {
+     "baseline": 30420.0,
+     "reform": 30420.0,
+     "change": 0.0
+    },
+    "other": {
+     "baseline": -48600.0,
+     "reform": -48600.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 260000.0,
+     "reform": 260000.0,
+     "change": 0.0
+    }
+   },
+   "biggest": null
+  },
+  {
+   "id": "manufacturer",
+   "icon": "factory",
+   "title": "Manufacturer with 80 staff",
+   "short": "Manufacturer",
+   "description": "Midlands manufacturer. \u00a312m turnover, half exported, \u00a33.2m paybill, \u00a3900,000 profit, \u00a31m of new plant, factory at \u00a3220,000 rateable value.",
+   "inputs": {
+    "sector": "C",
+    "region": "WEST_MIDLANDS",
+    "turnover": 12000000,
+    "zero_rated_share": 0.5,
+    "vatable_purchases": 6500000,
+    "employees": 80,
+    "paybill": 3200000,
+    "profit": 900000,
+    "plant_machinery": 1000000,
+    "is_sme": false,
+    "rateable_value": 220000
+   },
+   "totals": {
+    "borne": {
+     "baseline": 522040.03,
+     "reform": 522040.03,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": -100000.0,
+     "reform": -100000.0,
+     "change": 0.0
+    },
+    "all": {
+     "baseline": 422040.03,
+     "reform": 422040.03,
+     "change": 0.0
+    }
+   },
+   "taxes": {
+    "corporation_tax": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "employer_ni": {
+     "baseline": 409500.03,
+     "reform": 409500.03,
+     "change": 0.0
+    },
+    "apprenticeship_levy": {
+     "baseline": 1000.0,
+     "reform": 1000.0,
+     "change": 0.0
+    },
+    "business_rates": {
+     "baseline": 111540.0,
+     "reform": 111540.0,
+     "change": 0.0
+    },
+    "other": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": -100000.0,
+     "reform": -100000.0,
+     "change": 0.0
+    }
+   },
+   "biggest": null
+  },
+  {
+   "id": "retailer",
+   "icon": "store",
+   "title": "Retail chain with 400 staff",
+   "short": "Retail chain",
+   "description": "London retailer with 12 shops. \u00a360m turnover, \u00a311m paybill, \u00a34m profit, shops worth \u00a31.8m of rateable value in all.",
+   "inputs": {
+    "sector": "G",
+    "region": "LONDON",
+    "turnover": 60000000,
+    "zero_rated_share": 0.2,
+    "vatable_purchases": 38000000,
+    "employees": 400,
+    "paybill": 11000000,
+    "profit": 4000000,
+    "is_sme": false,
+    "rateable_value": 1800000,
+    "n_properties": 12,
+    "rhl_property": true
+   },
+   "totals": {
+    "borne": {
+     "baseline": 3198500.0,
+     "reform": 3198500.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 2000000.0,
+     "reform": 2000000.0,
+     "change": 0.0
+    },
+    "all": {
+     "baseline": 5198500.0,
+     "reform": 5198500.0,
+     "change": 0.0
+    }
+   },
+   "taxes": {
+    "corporation_tax": {
+     "baseline": 1000000.0,
+     "reform": 1000000.0,
+     "change": 0.0
+    },
+    "employer_ni": {
+     "baseline": 1339500.0,
+     "reform": 1339500.0,
+     "change": 0.0
+    },
+    "apprenticeship_levy": {
+     "baseline": 40000.0,
+     "reform": 40000.0,
+     "change": 0.0
+    },
+    "business_rates": {
+     "baseline": 819000.0,
+     "reform": 819000.0,
+     "change": 0.0
+    },
+    "other": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 2000000.0,
+     "reform": 2000000.0,
+     "change": 0.0
+    }
+   },
+   "biggest": null
+  },
+  {
+   "id": "scottish_hotel",
+   "icon": "bed",
+   "title": "Hotel in Scotland",
+   "short": "Scottish hotel",
+   "description": "Edinburgh hotel, 30 staff. \u00a32.2m turnover, \u00a3750,000 paybill, \u00a3260,000 profit, rateable value \u00a3150,000.",
+   "inputs": {
+    "sector": "I",
+    "region": "SCOTLAND",
+    "turnover": 2200000,
+    "vatable_purchases": 900000,
+    "employees": 30,
+    "paybill": 750000,
+    "profit": 260000,
+    "rateable_value": 150000,
+    "rhl_property": true
+   },
+   "totals": {
+    "borne": {
+     "baseline": 226700.0,
+     "reform": 226700.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 260000.0,
+     "reform": 260000.0,
+     "change": 0.0
+    },
+    "all": {
+     "baseline": 486700.0,
+     "reform": 486700.0,
+     "change": 0.0
+    }
+   },
+   "taxes": {
+    "corporation_tax": {
+     "baseline": 65000.0,
+     "reform": 65000.0,
+     "change": 0.0
+    },
+    "employer_ni": {
+     "baseline": 79500.0,
+     "reform": 79500.0,
+     "change": 0.0
+    },
+    "apprenticeship_levy": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "business_rates": {
+     "baseline": 82200.0,
+     "reform": 82200.0,
+     "change": 0.0
+    },
+    "other": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 260000.0,
+     "reform": 260000.0,
+     "change": 0.0
+    }
+   },
+   "biggest": null
+  },
+  {
+   "id": "sole_trader",
+   "icon": "wrench",
+   "title": "Self-employed plumber",
+   "short": "Plumber",
+   "description": "Sole trader in Cardiff, no staff. \u00a370,000 turnover, \u00a345,000 profit. Pays income tax on profit, not corporation tax.",
+   "inputs": {
+    "sector": "F",
+    "region": "WALES",
+    "legal_form": "SOLE_TRADER",
+    "turnover": 70000,
+    "vatable_purchases": 15000,
+    "employees": 0,
+    "paybill": 0,
+    "profit": 45000,
+    "rateable_value": 0
+   },
+   "totals": {
+    "borne": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "all": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    }
+   },
+   "taxes": {
+    "corporation_tax": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "employer_ni": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "apprenticeship_levy": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "business_rates": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "other": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    "vat": {
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    }
+   },
+   "biggest": null
+  }
+ ]
+}

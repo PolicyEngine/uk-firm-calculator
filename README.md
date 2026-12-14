@@ -1,0 +1,64 @@
+# UK firm calculator 2027-28
+
+An experimental PolicyEngine calculator for firms. Enter a firm, or pick one of eight example firms, to see what it pays in tax in 2027-28 under current law:
+
+- corporation tax;
+- employer National Insurance;
+- the Apprenticeship Levy;
+- business rates;
+- VAT.
+
+The calculator also shows how the taxes move across profit, and where the firm sits among firms in its sector.
+
+**Status: prototype.** The firm rules are a draft and the sector figures come from an unreleased firm dataset. Results are not official estimates.
+
+- **Firm rules:** PolicyEngine UK's draft firm entity and firm-side tax rules, from the stack starting at [PolicyEngine/policyengine-uk#2940](https://github.com/PolicyEngine/policyengine-uk/pull/2940). The calculator runs on its top branch, `firm-creative-reliefs` ([#3059](https://github.com/PolicyEngine/policyengine-uk/pull/3059)).
+- **Sector comparison:** weighted percentiles by SIC section in `api/data/sector_stats.json`. They come from a draft build of the UK firm data in [PolicyEngine/microcosm](https://github.com/PolicyEngine/microcosm), with headcount matched to turnover. That build is not released and failed one of its pre-registered checks. The file holds only percentiles and shares, with no firm-level rows.
+
+The page layout comes from the household calculator in [PolicyEngine/uk-scottish-budget-2027-28](https://github.com/PolicyEngine/uk-scottish-budget-2027-28), and some of that dashboard's components are still in `src/components`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/firm/` | The firm calculator: the form, result card, charts, sector position and the Methodology tab |
+| `src/firm/fixtures/` | Saved service answers used by the tests |
+| `api/firm_api.py` | Maps the form's answers to policyengine-uk firm inputs, runs the simulation, and builds the result, the sweeps across profit and the sector position |
+| `api/server.py` | A small HTTP server for `firm_api.py` (port 3062) |
+| `api/build_sector_stats.py` | Rebuilds `api/data/sector_stats.json` from a firm table |
+
+## Running locally
+
+The service needs Python with numpy and pandas, and policyengine-uk from the firm branch:
+
+```bash
+git clone -b firm-creative-reliefs https://github.com/PolicyEngine/policyengine-uk.git
+python -m venv .venv && .venv/bin/pip install -e ./policyengine-uk
+.venv/bin/python api/server.py
+```
+
+The front end uses bun:
+
+```bash
+bun install
+NEXT_PUBLIC_FIRM_API_URL=http://localhost:3062 bun --bun next dev --port 3063
+```
+
+Then open http://localhost:3063/uk/firm-calculator.
+
+## Tests
+
+```bash
+bun x vitest run src/firm
+bun x eslint src/firm
+```
+
+## Rebuilding the sector figures
+
+```bash
+FIRM_SAMPLE=/path/to/uk_firms.parquet FIRM_SOURCE="Description of the firm file" .venv/bin/python api/build_sector_stats.py
+```
+
+## Licence
+
+AGPL-3.0, as for the other PolicyEngine dashboards.

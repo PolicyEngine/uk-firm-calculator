@@ -1,0 +1,432 @@
+/* Where your firm sits (FirmSectorPosition.jsx): the household's "Where you
+   sit" block (IncomePosition.css) for a firm against its sector. Colours
+   are tokens only. */
+
+.sector-position > .card + .card,
+.sector-position > .card + .charts-grid,
+.sector-position > .sector-insights-card + .card {
+  margin-top: 20px;
+}
+
+/* ---------- Experimental data: a pill beside the subtitle ---------- */
+.sector-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px solid var(--pe-gray-200);
+  border-radius: 999px;
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  line-height: 1.6;
+  vertical-align: 1px;
+  white-space: nowrap;
+  color: var(--pe-gray-600);
+  background: var(--pe-gray-50);
+  cursor: help;
+}
+
+.sector-pill:focus-visible {
+  outline: 2px solid var(--pe-teal-600);
+  outline-offset: 2px;
+}
+
+/* ---------- What stands out: a light card ---------- */
+.sector-insights-card {
+  padding: 16px 20px;
+  border: 1px solid var(--pe-teal-100);
+  border-radius: var(--card-radius);
+  background: var(--c-highlight-band);
+}
+
+.sector-insights-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--pe-gray-800);
+}
+
+.sector-insights {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sector-insight {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--pe-gray-700);
+}
+
+.sector-insight-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--c-gain-text);
+  background: var(--c-surface);
+}
+
+/* ---------- The percentile strips ---------- */
+.sector-strips {
+  display: grid;
+  gap: 18px;
+  padding: 4px 0;
+}
+
+.sector-strip-column {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* Two columns on a wide screen: Size and Business, then Tax */
+@media (min-width: 1100px) {
+  .sector-strips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 36px;
+  }
+}
+
+.sector-strip-group-title {
+  margin: 0 0 4px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--pe-gray-500);
+}
+
+.sector-strip-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Name, figure and chip on one line; the line under them */
+.sector-strip {
+  display: grid;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 6px;
+}
+
+.sector-strip:hover {
+  background: var(--pe-gray-50);
+}
+
+.sector-strip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sector-strip-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--pe-gray-800);
+}
+
+.sector-strip-value {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pe-gray-900);
+  white-space: nowrap;
+}
+
+.sector-strip.is-missing .sector-strip-value {
+  color: var(--pe-gray-400);
+  font-weight: 400;
+}
+
+/* The verdict chip: neutral colours, as a high figure is not better or worse */
+.sector-verdict {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.sector-verdict:focus-visible {
+  outline: 2px solid var(--pe-teal-600);
+  outline-offset: 2px;
+}
+
+.sector-verdict.is-high {
+  color: var(--pe-teal-800);
+  background: var(--pe-teal-100);
+}
+
+.sector-verdict.is-typical {
+  color: var(--pe-gray-700);
+  background: var(--pe-gray-100);
+}
+
+.sector-verdict.is-low {
+  color: var(--c-age-adults);
+  background: var(--c-tenth-band);
+}
+
+.sector-verdict.is-missing {
+  font-weight: 500;
+  color: var(--pe-gray-500);
+  background: var(--pe-gray-50);
+}
+
+.sector-verdict-note {
+  font-weight: 500;
+}
+
+.sector-verdict-note::before {
+  content: "· ";
+}
+
+.sector-strip-plot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sector-strip-track {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--pe-gray-100);
+}
+
+.sector-strip-band,
+.sector-strip-box {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.sector-strip-band {
+  background: var(--pe-teal-50);
+  border: 1px solid var(--pe-teal-100);
+}
+
+.sector-strip-box {
+  top: 2px;
+  bottom: 2px;
+  border-radius: 3px;
+  background: var(--pe-teal-200);
+}
+
+.sector-strip-median,
+.sector-strip-other {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 0;
+}
+
+.sector-strip-median {
+  border-left: 2px solid var(--pe-gray-700);
+}
+
+.sector-strip-other {
+  border-left: 1.5px dashed var(--pe-gray-500);
+}
+
+.sector-strip-dot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--c-surface);
+  border-radius: 50%;
+  background: var(--c-after);
+  box-shadow: 0 0 0 1px var(--c-after);
+  transform: translate(-50%, -50%);
+}
+
+/* Beyond the line: an arrow at its end with the figure */
+.sector-strip-edge {
+  position: absolute;
+  top: 50%;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--c-surface);
+  background: var(--c-after);
+  transform: translateY(-50%);
+}
+
+.sector-strip-edge.is-above {
+  right: -2px;
+}
+
+.sector-strip-edge.is-below {
+  left: -2px;
+}
+
+.sector-strip.is-missing .sector-strip-track {
+  opacity: 0.55;
+}
+
+.sector-strip-scale {
+  position: relative;
+  height: 14px;
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--pe-gray-500);
+}
+
+.sector-strip-scale > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* The first and last labels stay inside the line's ends */
+.sector-strip-scale > span:first-child {
+  transform: translateX(-20%);
+}
+
+.sector-strip-scale > span:last-child {
+  transform: translateX(-80%);
+}
+
+/* The pair under the strips: each list fills its card's plot row */
+.sector-pair .chart-plot {
+  min-width: 0;
+}
+
+/* ---------- The mix of taxes ---------- */
+.sector-mix,
+.sector-size {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sector-mix-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  font-size: var(--fs-small);
+  color: var(--pe-gray-700);
+}
+
+.sector-mix-row.is-you {
+  font-weight: 600;
+  color: var(--pe-gray-900);
+}
+
+.sector-mix-bar {
+  display: flex;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--pe-gray-100);
+}
+
+.sector-mix-part {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--c-surface);
+  white-space: nowrap;
+}
+
+.sector-mix-part + .sector-mix-part {
+  border-left: 1px solid var(--c-surface);
+}
+
+.sector-mix-none {
+  font-size: var(--fs-caption);
+  color: var(--pe-gray-500);
+}
+
+/* ---------- Firms by staff ---------- */
+.sector-size-row {
+  display: grid;
+  grid-template-columns: minmax(72px, 26%) minmax(0, 1fr) 56px;
+  gap: 12px;
+  align-items: center;
+  font-size: var(--fs-small);
+  color: var(--pe-gray-700);
+}
+
+.sector-size-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.sector-size-you {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--c-gain-text);
+}
+
+.sector-size-track {
+  position: relative;
+  height: 16px;
+}
+
+.sector-size-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 0 3px 3px 0;
+  background: var(--pe-gray-300);
+}
+
+.sector-size-row.is-you .sector-size-bar {
+  background: var(--c-after);
+}
+
+.sector-size-row.is-you {
+  font-weight: 600;
+  color: var(--pe-gray-900);
+}
+
+.sector-size-all {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-left: 2px solid var(--pe-gray-700);
+}
+
+.sector-size-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
