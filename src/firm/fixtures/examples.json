@@ -67,7 +67,23 @@
      "change": 0.0
     }
    },
-   "biggest": null
+   "biggest": null,
+   "other_costs": [
+    {
+     "id": "pension",
+     "label": "Minimum employer pension contribution (not a tax)",
+     "baseline": 2626.8,
+     "reform": 2626.8,
+     "change": 0.0
+    },
+    {
+     "id": "owner_tax",
+     "label": "Owners' income tax and National Insurance on the profit (illustrative)",
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    }
+   ]
   },
   {
    "id": "consultancy",
@@ -135,7 +151,25 @@
      "change": 0.0
     }
    },
-   "biggest": null
+   "biggest": null,
+   "other_costs": [
+    {
+     "id": "pension",
+     "label": "Minimum employer pension contribution (not a tax)",
+     "excluded": "single_director",
+     "model_baseline": 189.9,
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    {
+     "id": "owner_tax",
+     "label": "Owners' income tax and National Insurance on the profit (illustrative)",
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    }
+   ]
   },
   {
    "id": "builder",
@@ -203,7 +237,23 @@
      "change": 0.0
     }
    },
-   "biggest": null
+   "biggest": null,
+   "other_costs": [
+    {
+     "id": "pension",
+     "label": "Minimum employer pension contribution (not a tax)",
+     "baseline": 15192.0,
+     "reform": 15192.0,
+     "change": 0.0
+    },
+    {
+     "id": "owner_tax",
+     "label": "Owners' income tax and National Insurance on the profit (illustrative)",
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    }
+   ]
   },
   {
    "id": "tech",
@@ -272,7 +322,23 @@
      "change": 0.0
     }
    },
-   "biggest": null
+   "biggest": null,
+   "other_costs": [
+    {
+     "id": "pension",
+     "label": "Minimum employer pension contribution (not a tax)",
+     "baseline": 33022.5,
+     "reform": 33022.5,
+     "change": 0.0
+    },
+    {
+     "id": "owner_tax",
+     "label": "Owners' income tax and National Insurance on the profit (illustrative)",
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    }
+   ]
   },
   {
    "id": "manufacturer",
@@ -342,7 +408,23 @@
      "change": 0.0
     }
    },
-   "biggest": null
+   "biggest": null,
+   "other_costs": [
+    {
+     "id": "pension",
+     "label": "Minimum employer pension contribution (not a tax)",
+     "baseline": 81024.0,
+     "reform": 81024.0,
+     "change": 0.0
+    },
+    {
+     "id": "owner_tax",
+     "label": "Owners' income tax and National Insurance on the profit (illustrative)",
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    }
+   ]
   },
   {
    "id": "retailer",
@@ -413,7 +495,23 @@
      "change": 0.0
     }
    },
-   "biggest": null
+   "biggest": null,
+   "other_costs": [
+    {
+     "id": "pension",
+     "label": "Minimum employer pension contribution (not a tax)",
+     "baseline": 255120.0,
+     "reform": 255120.0,
+     "change": 0.0
+    },
+    {
+     "id": "owner_tax",
+     "label": "Owners' income tax and National Insurance on the profit (illustrative)",
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    }
+   ]
   },
   {
    "id": "scottish_hotel",
@@ -434,8 +532,8 @@
    },
    "totals": {
     "borne": {
-     "baseline": 226700.0,
-     "reform": 226700.0,
+     "baseline": 229549.99,
+     "reform": 229549.99,
      "change": 0.0
     },
     "vat": {
@@ -444,8 +542,8 @@
      "change": 0.0
     },
     "all": {
-     "baseline": 486700.0,
-     "reform": 486700.0,
+     "baseline": 489550.0,
+     "reform": 489550.0,
      "change": 0.0
     }
    },
@@ -466,8 +564,8 @@
      "change": 0.0
     },
     "business_rates": {
-     "baseline": 82200.0,
-     "reform": 82200.0,
+     "baseline": 85049.99,
+     "reform": 85049.99,
      "change": 0.0
     },
     "other": {
@@ -481,7 +579,23 @@
      "change": 0.0
     }
    },
-   "biggest": null
+   "biggest": null,
+   "other_costs": [
+    {
+     "id": "pension",
+     "label": "Minimum employer pension contribution (not a tax)",
+     "baseline": 16884.0,
+     "reform": 16884.0,
+     "change": 0.0
+    },
+    {
+     "id": "owner_tax",
+     "label": "Owners' income tax and National Insurance on the profit (illustrative)",
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    }
+   ]
   },
   {
    "id": "sole_trader",
@@ -549,7 +663,23 @@
      "change": 0.0
     }
    },
-   "biggest": null
+   "biggest": null,
+   "other_costs": [
+    {
+     "id": "pension",
+     "label": "Minimum employer pension contribution (not a tax)",
+     "baseline": 0.0,
+     "reform": 0.0,
+     "change": 0.0
+    },
+    {
+     "id": "owner_tax",
+     "label": "Owners' income tax and National Insurance on the profit (illustrative)",
+     "baseline": 8431.8,
+     "reform": 8431.8,
+     "change": 0.0
+    }
+   ]
   }
  ]
 }

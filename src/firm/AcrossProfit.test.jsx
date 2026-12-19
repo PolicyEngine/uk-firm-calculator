@@ -203,7 +203,7 @@ describe("Across profit", () => {
 
   it("says a sole trader pays income tax, not corporation tax, on both cards", () => {
     const { container } = show(soleTrader);
-    expect(sentence(taxesCard(container))).toMatch(/^At your £45,000 profit, your firm bears none of the taxes the calculator covers\. Sole traders and partnerships pay income tax on profit, not corporation tax/);
+    expect(sentence(taxesCard(container))).toMatch(/^At your £45,000 profit, your firm is liable for none of the taxes the calculator covers\. Sole traders and partnerships pay income tax and National Insurance on profit, not corporation tax/);
     expect(sentence(rateCard(container))).toMatch(/^At £45,000 profit your marginal tax rate is 0%, so none of your next £1,000 of profit goes in tax\. Sole traders and partnerships pay income tax/);
   });
 

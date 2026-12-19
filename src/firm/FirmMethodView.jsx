@@ -35,7 +35,7 @@ import { Topic } from "../components/methodology/MethodUi";
 import { TAX_COLOURS, YEAR_LABEL, money, pct } from "./firmData";
 import { DEFAULT_INPUTS, FORM_FIELDS, FORM_GROUPS } from "./firmInputs";
 import { Bullets, FIXED, MethodSection as Section, TAX_ICONS, TopicTitle, pence } from "./firmMethodParts";
-import { CALCULATOR_RULES } from "./rulesCoverage";
+import { RULES_BRANCH, RULES_COMMIT } from "./rulesCoverage";
 import "../components/methodology/Methodology.css";
 import "./FirmMethod.css";
 
@@ -99,7 +99,8 @@ export function workedBuilder(law, example) {
 
 /** The terms the calculator uses, one line each, as the reference's glossary. */
 export const FIRM_TERMS = [
-  ["Taxes the firm bears", "Corporation tax, employer National Insurance, the Apprenticeship Levy, business rates and other levies, less credits paid to the firm. The calculator's headline."],
+  ["Taxes the firm is liable for, excluding VAT", "Corporation tax, employer National Insurance, the Apprenticeship Levy, business rates and other levies the firm itself owes, less credits paid to the firm. The calculator's headline. It is the firm's legal liability, not who bears the tax in the end."],
+  ["Other costs set by law", "The employer's minimum pension contribution, and for a sole trader or partnership an illustrative figure for the owners' income tax and National Insurance. Shown apart, never in the taxes' total."],
   ["VAT paid over", "VAT charged on sales less VAT reclaimed on purchases. The firm collects it from its customers. Negative is a refund."],
   ["Marginal tax rate", "The extra tax on £1 more of the amount swept (profit, paybill or rateable value), as a percentage."],
   ["Taxable total profits", "Trading profit after capital allowances and losses brought forward, plus non-trading profits. Corporation tax is charged on it."],
@@ -113,7 +114,7 @@ const STEP_FEEDS = {
   firm: [
     Building,
     [
-      "Legal form: a company pays corporation tax; a sole trader or partnership pays income tax, which is not covered",
+      "Legal form: a company pays corporation tax; a sole trader or partnership pays income tax, shown as an illustrative figure apart from the firm's taxes",
       "Sector: the firms yours is set beside in where your firm sits",
       "Region: which nation's business rates apply",
       "Northern Ireland district: its district rate",
@@ -192,11 +193,12 @@ export default function FirmMethodView({ meta }) {
             />
           }
         >
-          <Topic id="firm-method-what" title={<TopicTitle icon={Info}>What the calculator shows</TopicTitle>} preview="Taxes borne · VAT · The charts · Not advice">
+          <Topic id="firm-method-what" title={<TopicTitle icon={Info}>What the calculator shows</TopicTitle>} preview="Taxes · VAT · Other costs · The charts · Not advice">
             <Bullets
               items={[
-                [Sigma, "The taxes the firm bears a year, its headline, and each tax in a table"],
+                [Sigma, "The taxes the firm is liable for a year, other than VAT, its headline, and each tax in a table"],
                 [Receipt, "VAT paid over (or refunded), shown apart: the firm collects it from customers"],
+                [Info, "Other costs set by law, apart from the taxes: the minimum employer pension contribution and, for a sole trader or partnership, the owners' illustrative income tax and National Insurance"],
                 [ChartLine, "How its taxes and marginal tax rate change across profit, paybill or rateable value"],
                 [Info, "Illustrative figures for an invented or entered firm, not tax advice"],
               ]}
@@ -214,7 +216,7 @@ export default function FirmMethodView({ meta }) {
               {[
                 [ClipboardList, "Your answers", "become the model's inputs for one firm"],
                 [Cpu, "One simulation", `runs the firm through each tax's rules for ${YEAR_LABEL}`],
-                [Scale, "Two totals", "taxes borne, and VAT paid over; together the model's firm_tax"],
+                [Scale, "Two totals", "taxes the firm is liable for other than VAT, and VAT paid over; together the model's firm_tax"],
                 [ChartLine, "The charts", "rerun the firm 61 times across one amount"],
               ].map(([Icon, title, text], index) => (
                 <li key={title}>
@@ -238,13 +240,13 @@ export default function FirmMethodView({ meta }) {
           <Topic id="firm-method-needs" title={<TopicTitle icon={ListChecks}>What each tax needs</TopicTitle>} preview={TAX_NEEDS.map(([, name]) => name).join(" · ")}>
             <FactList items={TAX_NEEDS.map(([id, name, needs]) => [name, { points: needs }, TAX_ICONS[id]])} />
           </Topic>
-          <Topic id="firm-method-totals" title={<TopicTitle icon={Sigma}>Taxes borne and VAT</TopicTitle>} preview="Two totals · Credits · firm_tax">
+          <Topic id="firm-method-totals" title={<TopicTitle icon={Sigma}>Taxes and VAT</TopicTitle>} preview="Two totals · Credits · firm_tax">
             <Bullets
               items={[
-                [Sigma, "Taxes borne: corporation tax, employer National Insurance, the Apprenticeship Levy, business rates and other levies"],
+                [Sigma, "Taxes the firm is liable for, excluding VAT: corporation tax, employer National Insurance, the Apprenticeship Levy, business rates and other levies"],
                 [Wallet, "Credits paid to the firm, such as the R&D payable credit, are taken off; they can make a tax negative"],
                 [Receipt, "VAT paid over: VAT charged on sales less VAT reclaimed on purchases; negative is a refund"],
-                [Scale, "Taxes borne and VAT add up to the model's own firm_tax"],
+                [Scale, "Those taxes and VAT add up to the model's own firm_tax, the firm's legal liability; the model's firm_borne_tax, taxes paid through prices, is not in it"],
                 [Info, "Every amount is positive when the firm pays it"],
               ]}
             />
@@ -271,7 +273,7 @@ export default function FirmMethodView({ meta }) {
               ]}
             />
           </Topic>
-          <Topic id="firm-method-terms" title={<TopicTitle icon={BookOpen}>Terms the calculator uses</TopicTitle>} preview="Taxes borne, VAT paid over, marginal tax rate and other terms, one line each">
+          <Topic id="firm-method-terms" title={<TopicTitle icon={BookOpen}>Terms the calculator uses</TopicTitle>} preview="Taxes, VAT paid over, other costs, marginal tax rate and other terms, one line each">
             <dl className="method-glossary">
               {FIRM_TERMS.map(([term, meaning]) => (
                 <div key={term} className="method-glossary-row">
@@ -298,7 +300,10 @@ export default function FirmMethodView({ meta }) {
                 [CalendarDays, "A property held before April 2026 is taken to have had the same rateable value then: no transitional relief, but the 1p supplement in England"],
                 [Receipt, "VAT on purchases is taken at the standard rate"],
                 [Cpu, "Anything the form does not ask about is taken as nil: Firm rules marks these “In the rules, not on the form”"],
-                [GitBranch, `The calculator runs an earlier draft of the rules (${CALCULATOR_RULES.branch}, pull request ${CALCULATOR_RULES.number}): later rules, such as Scotland's 2027-28 poundage and its retail, hospitality and leisure reliefs, are not in its results`],
+                [GitBranch, `The calculator runs the draft rules described on Firm rules (${RULES_BRANCH} at ${RULES_COMMIT}); none of them is merged yet`],
+                [Building2, "In Scotland and Wales, a retail, hospitality or leisure property in accommodation and food is taken to be a restaurant or café (the same relief as a hotel in 2027-28), and any other to be a retail or leisure property"],
+                [Receipt, "Not covered: fuel duty, insurance premium tax and the climate change levy paid through prices, UK ETS allowances, and costs set by law other than the pension contribution, since the form does not ask for what they depend on"],
+                [Info, "The pension contribution takes every employee as enrolled at the firm's average pay, and none for a company whose only employee is its director, which usually has no automatic enrolment duties; the owners' income tax figure takes the profit as the owner's only income, and one partner in a partnership"],
                 [Briefcase, "Groups of companies, beyond the number of associated companies"],
                 [Pause, "Changes in how the firm behaves: every figure is static"],
                 [Info, "Who bears the taxes in the end: customers, staff or owners"],
@@ -397,7 +402,7 @@ function WorkedExample({ law, builder }) {
           <div className="firm-example-total">
             <p className="firm-example-sum firm-example-sum-main">
               <Sigma aria-hidden="true" strokeWidth={1.75} />
-              <span className="firm-example-sum-label">Taxes borne</span>
+              <span className="firm-example-sum-label">Taxes excluding VAT</span>
               <strong>{money(w.borne)}</strong>
             </p>
             <span className="firm-example-op" aria-hidden="true">
@@ -423,7 +428,7 @@ function WorkedExample({ law, builder }) {
           <div
             className="firm-example-bar"
             role="img"
-            aria-label={`Share of taxes borne: ${shares.map((tax) => `${tax.name} ${pct(tax.share, 0)}`).join(", ")}`}
+            aria-label={`Share of taxes excluding VAT: ${shares.map((tax) => `${tax.name} ${pct(tax.share, 0)}`).join(", ")}`}
           >
             {shares.map((tax) => (
               <span key={tax.id} style={{ flexGrow: tax.share, background: TAX_COLOURS[tax.id] }} title={`${tax.name} ${pct(tax.share, 0)}`} />

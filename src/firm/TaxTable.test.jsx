@@ -32,8 +32,8 @@ describe("the firm's taxes", () => {
   it("titles the card with the year and says in one line what the firm pays", () => {
     show();
     expect(screen.getByRole("heading", { level: 3, name: "Your taxes, 2027-28" })).toBeTruthy();
-    expect(screen.getByText(/^Your firm bears/).textContent).toBe(
-      `Your firm bears ${money(builder.totals.borne.baseline)} a year in taxes, most of it Employer National Insurance (£68,250); it also pays over £220,000 of VAT collected from customers. +2 with nothing to pay`,
+    expect(screen.getByText(/^Your firm is liable for/).textContent).toBe(
+      `Your firm is liable for ${money(builder.totals.borne.baseline)} a year in taxes other than VAT, most of it Employer National Insurance (£68,250); it also pays over £220,000 of VAT collected from customers. +2 with nothing to pay`,
     );
   });
 
@@ -47,7 +47,7 @@ describe("the firm's taxes", () => {
   it("lists each tax the firm pays, then VAT apart, then all taxes it pays", () => {
     show();
     expect(names()).toEqual([
-      "Taxes the firm bears",
+      "Taxes the firm is liable for, excluding VAT",
       "Corporation tax",
       "Employer National Insurance",
       "Business rates",
@@ -85,17 +85,17 @@ describe("the firm's taxes", () => {
     expect(screen.getByTestId("nothing-to-pay").textContent).toBe("+3 with nothing to pay");
   });
 
-  it("keeps VAT out of the taxes the firm bears, and adds the two up to all taxes it pays", () => {
+  it("keeps VAT out of the taxes the firm is liable for, and adds the two up to all taxes it pays", () => {
     for (const fixture of [builder, cafe, tech, defaults]) {
       show(fixture);
       const { totals } = fixture;
-      expect(amount("Taxes the firm bears")).toBe(Math.round(totals.borne.baseline));
+      expect(amount("Taxes the firm is liable for, excluding VAT")).toBe(Math.round(totals.borne.baseline));
       expect(amount("Collected from customers")).toBe(Math.round(totals.vat.baseline));
-      expect(amount("All taxes it pays")).toBe(amount("Taxes the firm bears") + amount("Collected from customers"));
+      expect(amount("All taxes it pays")).toBe(amount("Taxes the firm is liable for, excluding VAT") + amount("Collected from customers"));
       expect(amount("All taxes it pays")).toBe(Math.round(totals.all.baseline));
       // The taxes shown add up to the firm's total
       const taxes = fixture.taxes.filter((tax) => tax.kind === "borne" && Math.round(tax.baseline) !== 0).map((tax) => amount(tax.label));
-      expect(taxes.reduce((sum, value) => sum + value, 0)).toBe(amount("Taxes the firm bears"));
+      expect(taxes.reduce((sum, value) => sum + value, 0)).toBe(amount("Taxes the firm is liable for, excluding VAT"));
       cleanup();
     }
   });
@@ -110,9 +110,16 @@ describe("the firm's taxes", () => {
     expect(cells(rowOf("Corporation tax"))).toEqual([INCOME_TAX_NOTE]);
     expect(cells(rowOf("VAT"))).toEqual([NOT_REGISTERED]);
     expect(screen.getByTestId("nothing-to-pay").textContent).toBe("+4 with nothing to pay");
-    expect(screen.getByText(/^Your firm bears/).textContent).toMatch(
-      /^Your firm bears none of the taxes here: its owners pay income tax on its profit instead, which the calculator does not cover; it is not registered for VAT\./,
+    expect(screen.getByText(/^Your firm is liable for/).textContent).toMatch(
+      /^Your firm is liable for none of the taxes here: its owners pay income tax and National Insurance on its profit instead \(shown apart, as an illustration\); it is not registered for VAT\./,
     );
     expect(cells(rowOf("All taxes it pays"))).toEqual([money(0)]);
+  });
+
+  it("does not promise an owners' figure for another unincorporated firm", () => {
+    show({ ...soleTrader, inputs: { ...soleTrader.inputs, legal_form: "OTHER" } });
+    expect(screen.getByText(/^Your firm is liable for/).textContent).toMatch(
+      /^Your firm is liable for none of the taxes here: its owners pay income tax on its profit instead, which the calculator does not cover; it is not registered for VAT\./,
+    );
   });
 });

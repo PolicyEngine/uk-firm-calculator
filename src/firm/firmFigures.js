@@ -26,6 +26,13 @@ export const inSentence = (label) => (/[A-Z]/.test(label.slice(1)) ? label : lab
 export const paysIncomeTax = (result) => result?.flags?.pays_corporation_tax === false;
 
 /**
+ * Whether the result shows the owners' illustrative income tax and National
+ * Insurance apart (a sole trader or partnership; the model has none for
+ * other unincorporated firms).
+ */
+export const ownersTaxShown = (result) => paysIncomeTax(result) && ["SOLE_TRADER", "PARTNERSHIP"].includes(result?.inputs?.legal_form);
+
+/**
  * The taxes the firm bears in whole pounds that add up to the rounded
  * total (consistentRound), in TAXES order: every one, £0 ones too, with
  * its label and colour.

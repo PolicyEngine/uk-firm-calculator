@@ -118,14 +118,14 @@ describe("FirmSectorPosition", () => {
     expect(screen.getByRole("tooltip").textContent).toMatch(/of UK firms/);
   });
 
-  it("shows the mix of taxes, and no taxes borne for a sole trader", () => {
+  it("shows the mix of taxes, and no taxes other than VAT for a sole trader", () => {
     show();
     const mix = screen.getByTestId("sector-tax-mix");
     expect([...mix.querySelectorAll(".sector-mix-row")].map((row) => row.dataset.group)).toEqual(["firm", "sector", "all"]);
     expect(mix.querySelector('[data-group="firm"]').getAttribute("aria-label")).toMatch(/^Your firm: .*Employer National Insurance 74%/);
     cleanup();
     show(soleTrader);
-    expect(within(screen.getByTestId("sector-tax-mix")).getByText("No taxes borne")).toBeTruthy();
+    expect(within(screen.getByTestId("sector-tax-mix")).getByText("No taxes other than VAT")).toBeTruthy();
   });
 
   it("shows the sector's firms by staff, the firm's band marked", () => {
@@ -163,7 +163,7 @@ describe("What stands out", () => {
 
   it("explains a low corporation tax rate by capital allowances", () => {
     expect(texts(builder)).toEqual([
-      "It bears £91,825 a year in taxes, about 17 times the median construction firm's £5,472.",
+      "It is liable for £91,825 a year in taxes other than VAT, about 17 times the median construction firm's £5,472.",
       "Corporation tax is 6.8% of its profit, low for profitable construction companies: capital allowances on its £120,000 of new plant and machinery cut its taxable profits to £60,000.",
       "Employer National Insurance is 74% of its taxes, against 33% for construction firms: its paybill is large next to its profits.",
     ]);
@@ -178,7 +178,7 @@ describe("What stands out", () => {
   it("says nothing on a rate that is the median, and never pairs close with a percentage", () => {
     const said = texts(cafe);
     expect(said.some((text) => /of its profit/.test(text))).toBe(false);
-    expect(said[0]).toBe("It bears £10,400 a year in taxes, typical of accommodation and food firms: the median is £7,462.");
+    expect(said[0]).toBe("It is liable for £10,400 a year in taxes other than VAT, typical of accommodation and food firms: the median is £7,462.");
     expect(said.join(" ")).not.toMatch(/close to .*(lower|higher) than \d/);
   });
 

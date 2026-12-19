@@ -56,7 +56,7 @@ describe("an example firm's card", () => {
     ]);
   });
 
-  it("shows the taxes the firm bears a year under current law, in a neutral colour", () => {
+  it("shows the taxes the firm is liable for a year under current law, in a neutral colour", () => {
     draw();
     expect(EXAMPLES.map(({ title }) => figureOf(title).textContent)).toEqual([
       "£10,400 a year in tax",
@@ -65,11 +65,11 @@ describe("an example firm's card", () => {
       "£192,570 a year in tax",
       "£522,040 a year in tax",
       "£3,198,500 a year in tax",
-      "£226,700 a year in tax",
+      "£229,550 a year in tax",
       "£0 a year in tax",
     ]);
     for (const { title } of EXAMPLES) expect([...figureOf(title).classList]).toEqual(["household-card-figure"]);
-    expect(tipOf(figureOf("Builder with 15 staff"))).toBe("The taxes it bears in 2027-28 under current law, excluding VAT");
+    expect(tipOf(figureOf("Builder with 15 staff"))).toBe("The taxes it is liable for in 2027-28 under current law, excluding VAT");
     expect(document.body.textContent).not.toMatch(/polic|No change/i);
   });
 
@@ -132,11 +132,11 @@ describe("an example firm's card", () => {
     expect(cardOf("Self-employed plumber").style.getPropertyValue("--card-accent")).toBe("");
   });
 
-  it("draws the taxes it bears as one bar, split by tax", () => {
+  it("draws the taxes it is liable for as one bar, split by tax", () => {
     draw();
     const bar = within(cardOf("Builder with 15 staff")).getByRole("img");
     expect(bar.getAttribute("aria-label")).toBe(
-      "Taxes it bears in 2027-28 under current law, £91,825: Corporation tax £12,150, Employer National Insurance £68,250, Business rates £11,425.",
+      "Taxes it is liable for in 2027-28 under current law, other than VAT, £91,825: Corporation tax £12,150, Employer National Insurance £68,250, Business rates £11,425.",
     );
     const parts = [...bar.querySelectorAll("[data-tax]")].map((part) => [part.dataset.tax, Math.round(parseFloat(part.style.width))]);
     expect(parts).toEqual([
@@ -149,13 +149,13 @@ describe("an example firm's card", () => {
     // A credit is in the words, not the bar
     const tech = within(cardOf("Tech start-up doing R&D")).getByRole("img");
     expect(tech.getAttribute("aria-label")).toBe(
-      "Taxes it bears in 2027-28 under current law, £192,570: Employer National Insurance £210,750, Business rates £30,420, less a credit of £48,600 (Other taxes and levies).",
+      "Taxes it is liable for in 2027-28 under current law, other than VAT, £192,570: Employer National Insurance £210,750, Business rates £30,420, less a credit of £48,600 (Other taxes and levies).",
     );
     expect([...tech.querySelectorAll("[data-tax]")].map((part) => part.dataset.tax)).toEqual(["employer_ni", "business_rates"]);
     // Nothing to draw for the sole trader, and the reason
     const plumber = within(cardOf("Self-employed plumber")).getByRole("img");
     expect(plumber.querySelectorAll("[data-tax]")).toHaveLength(0);
-    expect(plumber.getAttribute("aria-label")).toContain("It pays income tax on profit, not corporation tax");
+    expect(plumber.getAttribute("aria-label")).toContain("Its owner pays income tax and National Insurance on the profit, not corporation tax; that is not in this total.");
   });
 
   it("leaves out the bar beside a total of £10m or more, which needs its room", () => {
@@ -272,7 +272,7 @@ describe("the cards folded into a strip", () => {
       "Tech start-up£192,570",
       "Manufacturer£522,040",
       "Retail chain£3,198,500",
-      "Scottish hotel£226,700",
+      "Scottish hotel£229,550",
       "Plumber£0",
     ]);
     expect(chips[0].getAttribute("aria-label")).toBe("Your firm, enter your own");

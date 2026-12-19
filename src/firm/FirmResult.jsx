@@ -4,7 +4,7 @@ import "../components/household/HouseholdResult.css";
 import "../components/InfoSections.css";
 import "./FirmResult.css";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Info, ListChecks, Percent, Receipt, Scale, TriangleAlert, Wallet } from "lucide-react";
+import { Info, Landmark, ListChecks, Percent, Receipt, Scale, TriangleAlert, Wallet } from "lucide-react";
 import Disclosure from "../components/Disclosure";
 import SectionHeading from "../components/SectionHeading";
 import TitleIcon from "../components/TitleIcon";
@@ -12,11 +12,11 @@ import { InfoTip } from "../components/Tip";
 import { FloatingTooltip, TooltipRows, useFloatingTooltip } from "../components/finances/FloatingTooltip";
 import useCountUp from "../components/household/useCountUp";
 import { scrollBelowBars, smoothUnlessReduced } from "../utils/pageScroll";
-import TaxTable from "./TaxTable";
+import TaxTable, { BORNE_LABEL } from "./TaxTable";
 import { BORNE_IDS, TAXES, YEAR_LABEL, money, pct } from "./firmData";
-import { LEGAL_FORM_LABELS, borneParts, inSentence, largestTax, paysIncomeTax } from "./firmFigures";
+import { LEGAL_FORM_LABELS, borneParts, inSentence, largestTax, ownersTaxShown, paysIncomeTax } from "./firmFigures";
 
-export { LEGAL_FORM_LABELS, borneParts, inSentence, largestTax, paysIncomeTax, toneClass } from "./firmFigures";
+export { LEGAL_FORM_LABELS, borneParts, inSentence, largestTax, ownersTaxShown, paysIncomeTax, toneClass } from "./firmFigures";
 
 /*
  * The firm's result under current law, as the household calculator's
@@ -35,7 +35,77 @@ export const PROCESSING_TITLE = "Calculating your firm";
 export const PROCESSING_TEXT = "Working out your firm's taxes for the year.";
 export const WATERFALL_TITLE = "How your taxes add up";
 export const SHARE_NOTE =
-  "The taxes your firm bears as a share of its profit. They include employer National Insurance and business rates, which are due whatever the profit, so the share can be high when profit is low.";
+  "The taxes your firm is liable for, other than VAT, as a share of its profit. They include employer National Insurance and business rates, which are due whatever the profit, so the share can be high when profit is low.";
+
+/** What the calculator leaves out, since the form does not ask for what it depends on. */
+export const NOT_COVERED_NOTE =
+  "Not covered, since the form does not ask for what they depend on: taxes the firm pays through the prices of what it buys (fuel duty, insurance premium tax and the climate change levy), the cost of UK ETS allowances, and costs set by law other than the pension contribution (meeting the minimum wage, statutory sick and family pay, protective awards and packaging fees).";
+export const OTHER_COSTS_TITLE = "Other costs set by law";
+export const OTHER_COSTS_LEAD = "Apart from the taxes above, and not in their total.";
+export const PENSION_NOTE =
+  "The employer's minimum automatic enrolment contribution on qualifying earnings, estimated from the paybill and staff numbers with every employee enrolled at the firm's average pay. It is a cost, not a tax.";
+export const SINGLE_DIRECTOR_PENSION_NOTE =
+  "No pension contribution is shown: a company whose only employee is its director usually has no automatic enrolment duties.";
+export const OWNER_TAX_NOTE =
+  "Illustrative: income tax and National Insurance on the profit, as if it were the owner's only income. The household model taxes this income, so it is not part of the firm's total.";
+export const PARTNERSHIP_NOTE = "For a partnership this is an upper bound: it assumes one partner, as the form does not ask how many.";
+
+/**
+ * The figures beside the taxes, never in their total (the service's
+ * other_costs): the employer's minimum pension contribution, for a firm
+ * with staff, and the owners' illustrative income tax and National
+ * Insurance, for a sole trader or partnership. Rows, their notes, or null.
+ */
+export function otherCosts(result) {
+  const byId = new Map((result?.other_costs ?? []).map((cost) => [cost.id, cost]));
+  const inputs = result?.inputs ?? {};
+  const rows = [];
+  const notes = [];
+  const pension = byId.get("pension");
+  // The service gives a single-director company no pension contribution (excluded)
+  if (pension && (pension.excluded === "single_director" || inputs.single_director)) notes.push(SINGLE_DIRECTOR_PENSION_NOTE);
+  else if (pension && (Math.round(pension.baseline) !== 0 || Number(inputs.employees) > 0)) {
+    rows.push({ id: "pension", label: "Minimum employer pension contribution (not a tax)", amount: Math.round(pension.baseline) });
+    notes.push(PENSION_NOTE);
+  }
+  const owners = byId.get("owner_tax");
+  if (owners && ownersTaxShown(result)) {
+    rows.push({ id: "owner_tax", label: "Owners' income tax and National Insurance on the profit (illustrative)", amount: Math.round(owners.baseline) });
+    notes.push(OWNER_TAX_NOTE);
+    if (inputs.legal_form === "PARTNERSHIP") notes.push(PARTNERSHIP_NOTE);
+  }
+  return rows.length || notes.length ? { rows, notes } : null;
+}
+
+/** Other costs set by law: below the taxes, outside their total. */
+export function OtherCosts({ result }) {
+  const costs = otherCosts(result);
+  if (!costs) return null;
+  return (
+    <section className="info-section firm-other-costs" aria-label={OTHER_COSTS_TITLE} data-testid="firm-other-costs">
+      <h4 className="info-heading">
+        <Landmark aria-hidden="true" strokeWidth={1.75} />
+        {OTHER_COSTS_TITLE}
+      </h4>
+      <p className="firm-other-costs-lead">{OTHER_COSTS_LEAD}</p>
+      {costs.rows.length > 0 && (
+        <dl className="result-foot-items" aria-label={OTHER_COSTS_TITLE}>
+          {costs.rows.map((row) => (
+            <div key={row.id} className="result-foot-item" data-cost={row.id}>
+              <dt>{row.label}</dt>
+              <dd>{`${money(row.amount)} a year`}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <ul className="info-list firm-other-costs-notes">
+        {costs.notes.map((note) => (
+          <li key={note}>{note}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 // How long the bar takes to fill: the firm service answers in seconds
 const TYPICAL_SECONDS = 10;
@@ -64,17 +134,18 @@ export function WaterfallTitle() {
 
 /**
  * The chart's text alternative: the total, then the tax that is most of
- * it. "Your firm bears £91,575 of taxes in 2027-28, most of it Employer
+ * it. "Your firm is liable for £91,575 of taxes other than VAT in 2027-28, most of it Employer
  * National Insurance (£68,250)."
  */
-export function waterfallSentence(parts, yearLabel, incomeTax = false) {
+export function waterfallSentence(parts, yearLabel, incomeTax = false, ownersShown = false) {
   const top = largestTax(parts);
   if (!top) {
+    if (incomeTax && !ownersShown) return `Your firm is liable for none of the taxes here in ${yearLabel}: its owners pay income tax on its profit instead, which the calculator does not cover.`;
     return incomeTax
-      ? `Your firm bears none of the taxes here in ${yearLabel}: its owners pay income tax on its profit instead, which the calculator does not cover.`
-      : `Your firm bears none of the taxes here in ${yearLabel}.`;
+      ? `Your firm is liable for none of the taxes here in ${yearLabel}: its owners pay income tax and National Insurance on its profit instead (an illustrative figure is shown apart, not in the firm's total).`
+      : `Your firm is liable for none of the taxes here in ${yearLabel}.`;
   }
-  const lead = `Your firm bears ${money(parts.total)} of taxes in ${yearLabel}`;
+  const lead = `Your firm is liable for ${money(parts.total)} of taxes other than VAT in ${yearLabel}`;
   const paying = parts.rows.filter((row) => row.rounded !== 0);
   if (paying.length === 1) return `${lead}, all of it ${inSentence(top.label)}.`;
   return top.rounded * 2 > parts.total
@@ -92,7 +163,7 @@ export function vatLine(result) {
 }
 
 /**
- * The taxes the firm bears, added up, in the style of the household's
+ * The taxes the firm is liable for (VAT apart), added up, in the style of the household's
  * NetIncomeWaterfall: from £0, one bar for each tax the firm pays (in
  * TAXES order, each in its own colour, a credit stepping back), then the
  * total. VAT follows as a line of its own: collected from customers, it is
@@ -113,14 +184,14 @@ export function TaxWaterfall({ result, yearLabel, id }) {
       const from = done.length ? done[done.length - 1].to : 0;
       return [...done, { ...step, name: step.label, from, to: from + step.rounded }];
     }, []),
-    { id: "total", name: "Taxes the firm bears", label: "Taxes the firm bears", from: null, to: parts.total, total: true },
+    { id: "total", name: BORNE_LABEL, label: BORNE_LABEL, from: null, to: parts.total, total: true },
   ];
   const { tip, handlers } = useFloatingTooltip(wrapperRef, `${yearLabel}:${rows.map((row) => `${row.id}=${row.to}`).join(",")}`);
   // From £0, or below it where a credit takes the total under
   const start = Math.min(0, ...rows.map((row) => row.to));
   const hi = Math.max(0, ...rows.map((row) => row.to));
   const at = (value) => ((value - start) / Math.max(hi - start, 1)) * 100;
-  const sentence = waterfallSentence(parts, yearLabel, paysIncomeTax(result));
+  const sentence = waterfallSentence(parts, yearLabel, paysIncomeTax(result), ownersTaxShown(result));
   const top = largestTax(parts);
 
   return (
@@ -135,7 +206,7 @@ export function TaxWaterfall({ result, yearLabel, id }) {
         <ol
           className="waterfall-rows"
           aria-describedby={sentenceId}
-          aria-label={`Taxes your firm bears, ${yearLabel}: ${rows.map((row) => `${row.name} ${money(row.total ? row.to : row.rounded)}`).join("; ")}`}
+          aria-label={`Taxes your firm is liable for, excluding VAT, ${yearLabel}: ${rows.map((row) => `${row.name} ${money(row.total ? row.to : row.rounded)}`).join("; ")}`}
         >
           {rows.map((row, index) => {
             const value = money(row.total ? row.to : row.rounded);
@@ -159,7 +230,7 @@ export function TaxWaterfall({ result, yearLabel, id }) {
                     rows={[
                       {
                         key: row.id,
-                        name: row.total ? "Taxes the firm bears" : row.rounded < 0 ? "A credit to the firm" : "Tax",
+                        name: row.total ? BORNE_LABEL : row.rounded < 0 ? "A credit to the firm" : "Tax",
                         text: `${value} a year`,
                         color: colour,
                       },
@@ -238,9 +309,9 @@ function TotalValue({ total }) {
 }
 
 /** The first tile's line: the tax that is most of it, a link to the bars. */
-function LargestNote({ parts, incomeTax, waterfallId }) {
+function LargestNote({ parts, incomeTax, ownersShown, waterfallId }) {
   const top = largestTax(parts);
-  if (!top) return incomeTax ? "Its owners pay income tax instead (not modelled)" : "None of the taxes here applies";
+  if (!top) return incomeTax ? `Its owners pay income tax instead (${ownersShown ? "shown apart" : "not covered"})` : "None of the taxes here applies";
   return (
     <>
       {"Largest: "}
@@ -289,7 +360,7 @@ export function firmTiles(result) {
   const { borne, vat } = result.totals;
   const share =
     profit > 0
-      ? { value: pct(borne.baseline / profit), caption: "of your firm's profit goes in the taxes it bears", meaning: `Profit ${money(profit)} a year` }
+      ? { value: pct(borne.baseline / profit), caption: "of your firm's profit goes in tax, excluding VAT", meaning: `Profit ${money(profit)} a year` }
       : { value: "Not shown", isWord: true, caption: "the firm makes no profit", meaning: `Profit ${money(profit)} a year` };
   const registered = result.flags?.vat_registered?.baseline !== false;
   const vatAmount = Math.round(vat.baseline);
@@ -310,18 +381,18 @@ function ResultTiles({ result, parts, waterfallId }) {
       <ResultTile
         id="borne"
         icon={Wallet}
-        name="Taxes your firm bears"
+        name="Taxes your firm is liable for"
         info="Corporation tax, employer National Insurance, the Apprenticeship Levy, business rates and other taxes and levies. Not VAT, which the firm collects from its customers."
         value={<TotalValue total={parts.total} />}
-        caption="a year"
-        meaning={<LargestNote parts={parts} incomeTax={paysIncomeTax(result)} waterfallId={waterfallId} />}
+        caption="a year, excluding VAT"
+        meaning={<LargestNote parts={parts} incomeTax={paysIncomeTax(result)} ownersShown={ownersTaxShown(result)} waterfallId={waterfallId} />}
       />
       <ResultTile id="share" icon={Percent} name="Share of your profit" info={SHARE_NOTE} {...tiles.share} />
       <ResultTile
         id="marginal"
         icon={Scale}
         name="Marginal tax rate"
-        info={`The extra tax your firm bears on ${money(swept.bump)} more ${swept.noun}, all else as you entered it.`}
+        info={`The extra tax your firm is liable for on ${money(swept.bump)} more ${swept.noun}, all else as you entered it.`}
         {...tiles.marginal}
       />
       <ResultTile
@@ -357,16 +428,17 @@ function FirmAbout({ result, parts }) {
   const incomeTax = paysIncomeTax(result);
   const credit = parts.rows.some((row) => row.rounded < 0);
   const notes = [
-    "The taxes your firm bears are corporation tax, employer National Insurance, the Apprenticeship Levy, business rates and other taxes and levies. VAT is collected from customers and paid over to HMRC, so it is shown apart and not counted as a cost to the firm.",
+    "The taxes your firm is liable for are corporation tax, employer National Insurance, the Apprenticeship Levy, business rates and other taxes and levies. VAT is collected from customers and paid over to HMRC, so it is shown apart and not counted as a cost to the firm.",
+    NOT_COVERED_NOTE,
     `Figures are from PolicyEngine UK's draft firm rules, under current law for ${result.year_label ?? YEAR_LABEL}.`,
     "The bars start at £0 and add each tax in turn, so the last bar is the total.",
     ...(credit ? ["A credit paid to the firm, such as a loss-making company's payable R&D credit, is a negative amount: it takes the total down."] : []),
-    ...(incomeTax ? [] : ["Sole traders and partnerships pay income tax on their profit, not corporation tax. The calculator does not cover income tax."]),
+    ...(incomeTax ? [] : ["Sole traders and partnerships pay income tax and National Insurance on their profit, not corporation tax. For them the calculator gives an illustrative figure, apart from the firm's taxes."]),
   ];
   const caveats = [
     ...(incomeTax
       ? [
-          `${{ SOLE_TRADER: "Your firm is a sole trader", PARTNERSHIP: "Your firm is a partnership" }[result.inputs?.legal_form] ?? "Your firm does not pay corporation tax"}: its owners pay income tax on its profit, not corporation tax. The calculator does not cover income tax, so the taxes here leave it out.`,
+          `${{ SOLE_TRADER: "Your firm is a sole trader", PARTNERSHIP: "Your firm is a partnership" }[result.inputs?.legal_form] ?? "Your firm does not pay corporation tax"}: its owners pay income tax and National Insurance on its profit, not corporation tax. ${ownersTaxShown(result) ? "The taxes here leave it out; the figure under \"Other costs set by law\" is illustrative, as if the profit were the owner's only income." : "The taxes here leave it out, and the calculator does not cover it."}`,
         ]
       : []),
     "The marginal tax rate is at your firm's own figures, with everything else held as you entered it.",
@@ -443,6 +515,7 @@ function ResultCard({ result, yearLabel }) {
         <TaxWaterfall result={result} yearLabel={yearLabel} id={waterfallId} />
       </div>
       {/* The table behind the bars, closed at first: each tax's parts, VAT and the CSV */}
+      <OtherCosts result={result} />
       <TaxTable result={result} yearLabel={yearLabel} fold />
       <FirmAbout result={result} parts={parts} />
     </section>

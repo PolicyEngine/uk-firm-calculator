@@ -26,7 +26,7 @@ import "./FirmSectorPosition.css";
 
 export const SECTION_ID = "firm-where-you-sit";
 export const SOURCE_NOTE =
-  "Experimental draft data: the comparison uses PolicyEngine's draft sample of UK firms, weighted to UK businesses registered for VAT or PAYE. Their figures are 2024-25 values, not uprated, taxed under the 2027-28 draft rules, so the percentiles are approximate.";
+  "Experimental draft data: the comparison uses PolicyEngine's draft sample of UK firms, weighted to UK businesses registered for VAT or PAYE. Their figures are 2024-25 values, not uprated, taxed under an earlier version of the 2027-28 draft rules than your firm's result, so the percentiles are approximate.";
 
 /** The measures in three groups, in the strips' order. */
 export const MEASURE_GROUPS = [
@@ -270,7 +270,7 @@ export function sectorInsights(result) {
         : ratioSaid
           ? `${ratioSaid} ${medianFirm} ${shortMoney(borne.sector.p50)}`
           : `${bandWords(borneplace, noun)} (median ${shortMoney(borne.sector.p50)})`;
-    insights.push({ id: "taxes", icon: "wallet", text: `It bears ${money(borne.value)} a year in taxes, ${compared}.` });
+    insights.push({ id: "taxes", icon: "wallet", text: `It is liable for ${money(borne.value)} a year in taxes other than VAT, ${compared}.` });
   }
 
   // Corporation tax on profit, and why
@@ -579,13 +579,13 @@ function Strips({ result, yearLabel }) {
       <div className="chart-footer">
         <ChartMoreInfo
           info={{
-            shows: `Where your firm falls among ${sectorWords} and all UK firms on size, how the business runs and the taxes it bears in ${yearLabel}.`,
+            shows: `Where your firm falls among ${sectorWords} and all UK firms on size, how the business runs and the taxes other than VAT it is liable for in ${yearLabel}.`,
             how: [
               "A percentile is the share of firms with a lower figure: higher than 94% of firms is the 94th percentile.",
               "Each strip is on a scale of percentiles, not amounts, so every measure fits one line however spread out its amounts are. It runs from the 5th percentile to the 95th; a firm beyond either end shows as an arrow with its figure. The amounts under it are the 10th percentile, the median and the 90th percentile.",
               "Low is below the 25th percentile, typical from the 25th to the 75th and high above the 75th; the top and bottom 5% are marked. A figure equal to the median, shared by many firms, is typical: the same as most. Each chip's exact percentile is in its tooltip.",
               "Each measure compares only the firms that have it: per employee only firms with staff, and corporation tax as a share of profit only companies with a profit.",
-              "Profit margin is taxable trading profit as a share of turnover. Taxes borne leave out VAT, which firms collect from customers.",
+              "Profit margin is taxable trading profit as a share of turnover. Taxes exclude VAT, which firms collect from customers.",
             ],
             caveats: [SOURCE_NOTE, `Source: ${position.source}.`],
           }}
@@ -616,7 +616,7 @@ function TaxMix({ position, yearLabel }) {
             <TitleIcon name="layers" />
             <span className="title-text">{title}</span>
           </h3>
-          <p className="chart-description">Each tax&apos;s share of the taxes borne: your firm&apos;s, {sectorNoun(position)}&apos; and all UK firms&apos;.</p>
+          <p className="chart-description">Each tax&apos;s share of the taxes other than VAT: your firm&apos;s, {sectorNoun(position)}&apos; and all UK firms&apos;.</p>
         </div>
       </div>
       <div className="chart-plot">
@@ -626,10 +626,10 @@ function TaxMix({ position, yearLabel }) {
           const none = !ids.some((id) => shares[id] > 0);
           const said = ids.filter((id) => shares[id] > 0).map((id) => `${TAXES.find((tax) => tax.id === id).label} ${pct(shares[id], 0)}`);
           return (
-            <li key={row.id} className={`sector-mix-row${row.id === "firm" ? " is-you" : ""}`} data-group={row.id} aria-label={`${row.label}: ${none ? "no taxes borne" : said.join(", ")}`}>
+            <li key={row.id} className={`sector-mix-row${row.id === "firm" ? " is-you" : ""}`} data-group={row.id} aria-label={`${row.label}: ${none ? "no taxes other than VAT" : said.join(", ")}`}>
               <span className="sector-mix-label">{row.label}</span>
               {none ? (
-                <span className="sector-mix-none">No taxes borne</span>
+                <span className="sector-mix-none">No taxes other than VAT</span>
               ) : (
                 <span className="sector-mix-bar" aria-hidden="true">
                   {ids

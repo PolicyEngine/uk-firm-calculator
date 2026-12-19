@@ -54,18 +54,18 @@ describe("the taxes card's words", () => {
     expect(taxesSentence({ by: "paybill", you: 1600000, amount: 451970, vatShown: true })).toBe(
       "At your £1,600,000 paybill, your firm pays about £451,970 a year in taxes and net VAT.",
     );
-    expect(taxesSentence({ by: "rateable_value", you: 18000, amount: 0 })).toBe("At your £18,000 rateable value, your firm bears none of the taxes the calculator covers.");
+    expect(taxesSentence({ by: "rateable_value", you: 18000, amount: 0 })).toBe("At your £18,000 rateable value, your firm is liable for none of the taxes the calculator covers.");
     expect(taxesSentence({ by: "profit", you: -150000, amount: 192570 })).toBe("At your £150,000 loss, your firm pays about £192,570 a year in taxes.");
     expect(totalName(true)).toBe("Taxes and net VAT");
-    expect(totalName(false)).toBe("Taxes borne");
+    expect(totalName(false)).toBe("Taxes excluding VAT");
   });
 });
 
 describe("the taxes card on its own", () => {
-  it("draws the taxes borne, no Options, and a hover box", () => {
+  it("draws the taxes other than VAT, no Options, and a hover box", () => {
     const { container } = render(<TaxesChart result={builder} yearLabel="2027-28" />);
     const svg = container.querySelector("svg.earnings-svg");
-    // VAT is off at first: the layers are the taxes borne
+    // VAT is off at first: the layers are the taxes other than VAT
     expect([...svg.querySelectorAll(".earnings-layer")].map((layer) => layer.getAttribute("data-layer"))).toEqual([
       "corporation_tax",
       "employer_ni",
@@ -76,6 +76,6 @@ describe("the taxes card on its own", () => {
     area.getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 340 });
     fireEvent.mouseMove(area, { clientX: 200, clientY: 100 });
     expect(svg.querySelector(".earnings-hover")).not.toBeNull();
-    expect(container.querySelector(".earnings-tooltip").textContent).toContain("Taxes borne");
+    expect(container.querySelector(".earnings-tooltip").textContent).toContain("Taxes excluding VAT");
   });
 });

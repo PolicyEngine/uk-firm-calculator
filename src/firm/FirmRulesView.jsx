@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Building2,
+  Calculator,
   CalendarDays,
   CircleCheck,
   CircleSlash,
@@ -26,9 +27,9 @@ import {
 import FactList from "../components/methodology/FactList";
 import MethodContents from "../components/methodology/MethodContents";
 import { ExternalLink, Topic } from "../components/methodology/MethodUi";
-import { CALCULATOR_RULES, COVERAGE, FIRM_INPUTS_TOTAL, NOT_YET, PULL_REQUESTS, RULES_BRANCH, RULES_COMMIT, RULES_TESTS, RULES_TOTAL, SIDE_PULL_REQUESTS } from "./rulesCoverage";
+import { COVERAGE, FIRM_INPUTS_TOTAL, NOT_YET, PULL_REQUESTS, RULES_BRANCH, RULES_COMMIT, RULES_TESTS, RULES_TOTAL, SIDE_PULL_REQUESTS } from "./rulesCoverage";
 import { TAX_COLOURS, YEAR_LABEL, money, pct } from "./firmData";
-import { Bullets, FIXED, MethodSection as Section, StatusChip, Subhead, TAX_ICONS, TopicTitle, pence } from "./firmMethodParts";
+import { Bullets, FIXED, MethodSection as Section, STATUS, StatusChip, Subhead, TAX_ICONS, TopicTitle, pence } from "./firmMethodParts";
 import "../components/methodology/Methodology.css";
 import "./FirmMethod.css";
 
@@ -272,12 +273,7 @@ export default function FirmRulesView({ meta }) {
                       Rules on this page at commit <code>{RULES_COMMIT}</code>, the head of <code>{RULES_BRANCH}</code>
                     </>,
                   ],
-                  [
-                    TriangleAlert,
-                    <>
-                      The calculator runs an earlier branch, <code>{CALCULATOR_RULES.branch}</code> (#{CALCULATOR_RULES.number}): rules added after it are not in its results
-                    </>,
-                  ],
+                  [Calculator, "The calculator runs the same commit"],
                   ...(meta.model ? [[Cpu, `Service: ${meta.model}`]] : []),
                   [Clock, "Not released: the rules and this page may change"],
                 ]}
@@ -307,18 +303,20 @@ function PullRequestList({ items, className }) {
 
 /** Section 3: each area of the rules engine as a card: what the form uses, what is in the rules only, and what is planned. */
 function Coverage() {
-  const onForm = COVERAGE.filter((area) => area.status === "form").length;
+  const onForm = COVERAGE.filter((area) => area.status === "form" || area.status === "partly").length;
+  const partly = COVERAGE.filter((area) => area.status === "partly").length;
+  const inPart = partly === 0 ? "" : partly === 1 ? ", one of them in part" : `, ${partly} of them in part`;
   return (
     <MethodSection
       id={FIRM_RULES_SECTIONS.coverage}
       title="What the rules cover"
-      summary={`One card for each area. The calculator's form asks for what ${onForm} of the ${COVERAGE.length} areas need; the rest are in the rules only.`}
+      summary={`One card for each area. The calculator's form asks for what ${onForm} of the ${COVERAGE.length} areas need${inPart}; the rest are in the rules only.`}
       lead={
         <div className="firm-coverage">
           <p className="firm-coverage-legend">
-            <StatusChip status="form" />
-            <StatusChip status="rules" />
-            <StatusChip status="planned" />
+            {Object.keys(STATUS).map((status) => (
+              <StatusChip key={status} status={status} />
+            ))}
           </p>
           <div className="firm-coverage-grid">
             {COVERAGE.map((area) => {

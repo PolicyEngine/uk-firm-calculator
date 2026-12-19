@@ -12,8 +12,8 @@ The calculator also shows how the taxes move across profit, and where the firm s
 
 **Status: prototype.** The firm rules are a draft and the sector figures come from an unreleased firm dataset. Results are not official estimates.
 
-- **Firm rules:** PolicyEngine UK's draft firm entity and firm-side tax rules, from the stack starting at [PolicyEngine/policyengine-uk#2940](https://github.com/PolicyEngine/policyengine-uk/pull/2940). The calculator runs on an earlier branch of that stack, `firm-creative-reliefs` ([#3059](https://github.com/PolicyEngine/policyengine-uk/pull/3059)). The stack's top is now `firm-statutory-costs` ([#3139](https://github.com/PolicyEngine/policyengine-uk/pull/3139)), which the Firm rules tab describes; rules added after #3059 are not in the calculator's results.
-- **Sector comparison:** weighted percentiles by SIC section in `api/data/sector_stats.json`. They come from a draft build of the UK firm data in [PolicyEngine/microcosm](https://github.com/PolicyEngine/microcosm), with headcount matched to turnover. That build is not released and failed one of its pre-registered checks. The file holds only percentiles and shares, with no firm-level rows.
+- **Firm rules:** PolicyEngine UK's draft firm entity and firm-side tax rules, from the stack starting at [PolicyEngine/policyengine-uk#2940](https://github.com/PolicyEngine/policyengine-uk/pull/2940). The calculator runs the stack's top, `firm-statutory-costs` ([#3139](https://github.com/PolicyEngine/policyengine-uk/pull/3139)) at commit `c54f7b387`, which the Firm rules tab describes. Every pull request in the stack is a draft. #3134 (air passenger duty, diverted profits tax, alcohol and tobacco duty) is on a branch beside it and is not included.
+- **Sector comparison:** weighted percentiles by SIC section in `api/data/sector_stats.json`. They come from a draft build of the UK firm data in [PolicyEngine/microcosm](https://github.com/PolicyEngine/microcosm), with headcount matched to turnover, and were worked out on an earlier commit of the draft rules than the calculator's. That build is not released and failed one of its pre-registered checks. The file holds only percentiles and shares, with no firm-level rows.
 
 The page layout comes from the household calculator in [PolicyEngine/uk-scottish-budget-2027-28](https://github.com/PolicyEngine/uk-scottish-budget-2027-28), and some of that dashboard's components are still in `src/components`.
 
@@ -34,7 +34,8 @@ The page layout comes from the household calculator in [PolicyEngine/uk-scottish
 The service needs Python with numpy and pandas, and policyengine-uk from the firm branch:
 
 ```bash
-git clone -b firm-creative-reliefs https://github.com/PolicyEngine/policyengine-uk.git
+git clone -b firm-statutory-costs https://github.com/PolicyEngine/policyengine-uk.git
+git -C policyengine-uk checkout c54f7b387
 python -m venv .venv && .venv/bin/pip install -e ./policyengine-uk
 .venv/bin/python api/server.py
 ```

@@ -63,7 +63,7 @@ export const FORM_GROUPS = [
         options: meta.legal_forms,
         // Tiles two across: "Limited company" is too long for a quarter of a box
         layout: "grid",
-        hint: "Sole traders, partnerships and other unincorporated firms pay income tax on profit, not corporation tax, so none is worked out here. The calculator does not cover income tax.",
+        hint: "Sole traders, partnerships and other unincorporated firms pay income tax on profit, not corporation tax, so none is worked out here. For a sole trader or partnership the result shows an illustrative figure for the owners' income tax and National Insurance, apart from the firm's taxes.",
         // Only a company asks about a single director: another form forgets the answer
         alsoSets: (value) => (value === "COMPANY" ? {} : { single_director: false }),
       },
@@ -125,7 +125,7 @@ export const FORM_GROUPS = [
     open: true,
     fields: [
       count("employees", "Employees", 1_000_000, { hint: "Including directors on the payroll" }),
-      money("paybill", "Paybill", { hint: "Pay before tax for all employees, excluding employer National Insurance" }),
+      money("paybill", "Paybill", { hint: "Pay before tax for all employees, excluding employer National Insurance and employer pension contributions" }),
       { key: "claims_employment_allowance", label: "Claims the Employment Allowance", kind: "choice", options: YES_NO },
       money("benefits_in_kind", "Benefits in kind", { optional: true, hint: "Optional: the taxable value of company cars and other benefits" }),
     ],

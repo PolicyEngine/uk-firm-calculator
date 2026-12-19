@@ -341,7 +341,7 @@
    },
    {
     "id": "taxes_borne",
-    "label": "Taxes borne",
+    "label": "Taxes, excluding VAT",
     "kind": "money",
     "value": 91825.0,
     "sector": {
@@ -407,7 +407,7 @@
    },
    {
     "id": "tax_share_turnover",
-    "label": "Taxes borne as a share of turnover",
+    "label": "Taxes, excluding VAT, as a share of turnover",
     "kind": "share",
     "value": 0.038260416666666665,
     "sector": {
@@ -473,7 +473,7 @@
    },
    {
     "id": "tax_per_employee",
-    "label": "Taxes borne per employee",
+    "label": "Taxes, excluding VAT, per employee",
     "kind": "money",
     "value": 6121.666666666667,
     "sector": {
@@ -850,6 +850,22 @@
   }
  },
  "steps": [],
+ "other_costs": [
+  {
+   "id": "pension",
+   "label": "Minimum employer pension contribution (not a tax)",
+   "baseline": 15192.0,
+   "reform": 15192.0,
+   "change": 0.0
+  },
+  {
+   "id": "owner_tax",
+   "label": "Owners' income tax and National Insurance on the profit (illustrative)",
+   "baseline": 0.0,
+   "reform": 0.0,
+   "change": 0.0
+  }
+ ],
  "flags": {
   "vat_registered": {
    "baseline": true,

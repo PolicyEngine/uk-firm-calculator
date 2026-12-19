@@ -8,7 +8,7 @@ import TitleIcon from "../components/TitleIcon";
 import { consistentRound } from "../components/household/singleYear";
 import { buildChartCsv } from "../utils/chartCsv";
 import { YEAR_LABEL, money } from "./firmData";
-import { borneParts, inSentence, largestTax, paysIncomeTax } from "./firmFigures";
+import { borneParts, inSentence, largestTax, ownersTaxShown, paysIncomeTax } from "./firmFigures";
 import "../components/household/Household.css";
 import "../components/household/HouseholdResult.css";
 import "../components/household/ProgrammeTable.css";
@@ -22,10 +22,10 @@ import "../components/household/ProgrammeTable.css";
  */
 
 export const FIRM_SOURCE = "PolicyEngine UK draft firm rules, firm calculator";
-export const BORNE_LABEL = "Taxes the firm bears";
+export const BORNE_LABEL = "Taxes the firm is liable for, excluding VAT";
 export const COLLECTED_LABEL = "Collected from customers";
 export const ALL_LABEL = "All taxes it pays";
-export const INCOME_TAX_NOTE = "Pays income tax instead (not modelled)";
+export const INCOME_TAX_NOTE = "Pays income tax instead (not in this table)";
 export const NOT_REGISTERED = "Not registered for VAT";
 
 const titleFor = (yearLabel) => `Your taxes, ${yearLabel}`;
@@ -69,6 +69,7 @@ export function taxTable(result) {
   const vat = vatTax ? { id: vatTax.id, label: vatTax.label, amount: vatAmount, children: registered ? children(vatTax, vatAmount) : [] } : null;
   return {
     incomeTax,
+    ownersShown: ownersTaxShown(result),
     registered,
     parts,
     borne,
@@ -91,23 +92,25 @@ export function taxTable(result) {
 
 /**
  * The card's one line: what the firm bears, the tax that is most of it,
- * then VAT. "Your firm bears £91,575 a year in taxes, most of it Employer
+ * then VAT. "Your firm is liable for £91,575 a year in taxes other than VAT, most of it Employer
  * National Insurance (£68,250); it also pays over £220,000 of VAT collected
  * from customers."
  */
 export function taxSentence(table) {
-  const { parts, incomeTax, registered, vat } = table;
+  const { parts, incomeTax, ownersShown, registered, vat } = table;
   const top = largestTax(parts);
   const paying = parts.rows.filter((row) => row.rounded !== 0);
   const lead = !top
     ? incomeTax
-      ? "Your firm bears none of the taxes here: its owners pay income tax on its profit instead, which the calculator does not cover"
-      : "Your firm bears none of the taxes here"
+      ? ownersShown
+        ? "Your firm is liable for none of the taxes here: its owners pay income tax and National Insurance on its profit instead (shown apart, as an illustration)"
+        : "Your firm is liable for none of the taxes here: its owners pay income tax on its profit instead, which the calculator does not cover"
+      : "Your firm is liable for none of the taxes here"
     : paying.length === 1
-      ? `Your firm bears ${money(parts.total)} a year in taxes, all of it ${inSentence(top.label)}`
+      ? `Your firm is liable for ${money(parts.total)} a year in taxes other than VAT, all of it ${inSentence(top.label)}`
       : top.rounded * 2 > parts.total
-        ? `Your firm bears ${money(parts.total)} a year in taxes, most of it ${inSentence(top.label)} (${money(top.rounded)})`
-        : `Your firm bears ${money(parts.total)} a year in taxes; the largest is ${inSentence(top.label)} (${money(top.rounded)})`;
+        ? `Your firm is liable for ${money(parts.total)} a year in taxes other than VAT, most of it ${inSentence(top.label)} (${money(top.rounded)})`
+        : `Your firm is liable for ${money(parts.total)} a year in taxes other than VAT; the largest is ${inSentence(top.label)} (${money(top.rounded)})`;
   const amount = vat?.amount ?? 0;
   const vatPart = !registered
     ? "it is not registered for VAT"
@@ -287,11 +290,11 @@ function Breakdown({ result, yearLabel, fold }) {
 
 // How the table's rows are read, under it
 const HOW = [
-  "Taxes the firm bears: corporation tax, employer National Insurance, the Apprenticeship Levy, business rates and other taxes and levies.",
+  "Taxes the firm is liable for, excluding VAT: corporation tax, employer National Insurance, the Apprenticeship Levy, business rates and other taxes and levies.",
   "VAT is collected from customers and paid over to HMRC, so it is shown apart and not as a cost to the firm. It is a refund, a negative amount, when the VAT reclaimed on purchases is more than the VAT charged on sales.",
   "A credit or relief, shown with a minus, lowers the tax above it. Taxable total profits are what corporation tax is charged on, and an 'of which' row is part of the amount above it: neither is added.",
   "Other taxes and levies can be negative: a loss-making company's payable R&D credit is paid to the firm.",
-  "Sole traders and partnerships pay income tax on their profit, not corporation tax. The calculator does not cover income tax.",
+  "Sole traders and partnerships pay income tax and National Insurance on their profit, not corporation tax. That is not in the table; the result shows an illustrative figure apart.",
 ];
 
 /**

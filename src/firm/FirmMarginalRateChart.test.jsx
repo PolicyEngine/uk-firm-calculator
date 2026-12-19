@@ -136,6 +136,6 @@ describe("the marginal rate card on its own", () => {
     expect(container.querySelectorAll(".recharts-area").length).toBe(1);
     expect(container.textContent).toContain(`You: ${pct(builder.sweep.baseline.you_marginal_rate.borne)}`);
     // Without the shared key, a row legend of the parts and the total
-    expect(container.querySelector(".earnings-legend-row").textContent).toContain("Total rate on taxes borne");
+    expect(container.querySelector(".earnings-legend-row").textContent).toContain("Total rate on taxes excluding VAT");
   });
 });

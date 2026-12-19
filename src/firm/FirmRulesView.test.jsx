@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import FirmRulesView, { FIRM_RULES_CONTENTS, FIRM_RULES_SECTIONS, RULE_LIMITS } from "./FirmRulesView";
 import { STATUS } from "./firmMethodParts";
-import { CALCULATOR_RULES, COVERAGE, NOT_YET, PULL_REQUESTS, RULES_BRANCH, RULES_COMMIT, RULES_TESTS, RULES_TOTAL, SIDE_PULL_REQUESTS } from "./rulesCoverage";
+import { COVERAGE, NOT_YET, PULL_REQUESTS, RULES_BRANCH, RULES_COMMIT, RULES_TESTS, RULES_TOTAL, SIDE_PULL_REQUESTS } from "./rulesCoverage";
 import meta from "./fixtures/meta.json";
 
 beforeEach(() => window.history.replaceState(null, "", "/?tab=rules"));
@@ -79,7 +79,7 @@ describe("the Firm rules tab", () => {
 
   it("shows what the rules engine covers, an area a card, with its rules, status and law", () => {
     draw();
-    expect(text("coverage")).toContain("The calculator's form asks for what 5 of the 12 areas need; the rest are in the rules only.");
+    expect(text("coverage")).toContain("The calculator's form asks for what 7 of the 12 areas need, one of them in part; the rest are in the rules only.");
     const legend = section("coverage").querySelector(".firm-coverage-legend");
     expect([...legend.querySelectorAll(".firm-status")].map((chip) => chip.textContent)).toEqual(Object.values(STATUS).map(({ label }) => label));
     const cards = [...section("coverage").querySelectorAll(".firm-coverage-card")];
@@ -115,13 +115,14 @@ describe("the Firm rules tab", () => {
     expect(limits.join(" ")).toMatch(/Wales.*2026-27.*ERIS.*supplement/);
   });
 
-  it("names the model version: the draft pull requests, those beside them, the commit, the calculator's branch, and that it is not released", () => {
+  it("names the model version: the draft pull requests, those beside them, the commit, that the calculator runs it, and that it is not released", () => {
     draw();
     const links = within(section("version")).getAllByRole("link").filter((link) => link.getAttribute("target") === "_blank");
     expect(links.map((link) => link.getAttribute("href"))).toEqual([...PULL_REQUESTS, ...SIDE_PULL_REQUESTS].map(({ number }) => `https://github.com/PolicyEngine/policyengine-uk/pull/${number}`));
     expect(section("version").querySelectorAll(".firm-rules-side-prs li")).toHaveLength(SIDE_PULL_REQUESTS.length);
-    expect([...section("version").querySelectorAll("code")].map((code) => code.textContent)).toEqual([RULES_COMMIT, RULES_BRANCH, CALCULATOR_RULES.branch]);
-    expect(text("version")).toContain(`The calculator runs an earlier branch, ${CALCULATOR_RULES.branch} (#${CALCULATOR_RULES.number}): rules added after it are not in its results`);
+    expect([...section("version").querySelectorAll("code")].map((code) => code.textContent)).toEqual([RULES_COMMIT, RULES_BRANCH]);
+    expect(text("version")).toContain("The calculator runs the same commit");
+    expect(text("version")).not.toMatch(/earlier branch|firm-creative-reliefs/);
     expect(text("version")).toContain("This page is a prototype, not released.");
   });
 

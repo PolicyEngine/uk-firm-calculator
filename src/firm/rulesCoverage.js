@@ -13,11 +13,11 @@
  * 3134 branches off 3091 beside 3139, 3083 adds tests off 3059, and 3141 is
  * a proof on policyengine-core's root entities that adds no rules.
  *
- * The calculator's service runs an earlier branch (CALCULATOR_RULES), so
- * nothing added after it is on the form.
+ * The calculator's service runs these rules too, at RULES_COMMIT.
  *
  * status:
  *   "form"   computed, and the calculator's form asks for what it needs
+ *   "partly" computed; the form asks for what some of it needs
  *   "rules"  computed by the rules, but the form does not ask for the inputs yet
  *   "planned" not in the rules at RULES_COMMIT
  */
@@ -25,9 +25,6 @@ export const RULES_COMMIT = "c54f7b387";
 export const RULES_BRANCH = "firm-statutory-costs";
 export const RULES_TOTAL = 172;
 export const FIRM_INPUTS_TOTAL = 207;
-
-/** The branch the calculator's service installs (README): pull request 3059. */
-export const CALCULATOR_RULES = { branch: "firm-creative-reliefs", number: 3059 };
 
 /** The stack RULES_COMMIT holds, bottom to top. */
 export const PULL_REQUESTS = [
@@ -123,7 +120,8 @@ export const COVERAGE = [
     covers: [
       "England: small business, standard and high-value multipliers, small business rate relief, the retail, hospitality and leisure thresholds for 2027-28",
       "England: the 1p Transitional Relief Supplement for property held before the 2026 revaluation",
-      "Scotland: poundage and the Small Business Bonus Scheme",
+      "Scotland: poundage, including 2027-28's as announced, and the Small Business Bonus Scheme",
+      "Retail, hospitality and leisure reliefs in Scotland and Wales: an accommodation and food firm's property taken as a restaurant or café (the same relief as a hotel in 2027-28), any other as retail or leisure",
       "Wales and Northern Ireland: their own multipliers and reliefs",
       "Mandatory charitable relief and empty property relief",
     ],
@@ -131,7 +129,7 @@ export const COVERAGE = [
       "Several properties, and transitional relief after the 2026 revaluation",
       "Pubs and live music venues relief, film studios relief",
       "Freeport and investment zone relief",
-      "Retail, hospitality and leisure reliefs in Scotland and Wales, and Scotland's 2027-28 poundage as announced (not yet in the calculator's results)",
+      "Pubs, live music venues and other visitor accommodation (such as bed and breakfasts and self-catering) in the Scottish and Welsh retail, hospitality and leisure reliefs: the form does not tell them apart",
     ],
     law: "Local Government Finance Act 1988; Non-Domestic Rating (Scotland) Act 2020; Rates (Northern Ireland) Order 1977",
   },
@@ -201,22 +199,22 @@ export const COVERAGE = [
     id: "owners",
     tax: "Owners' income tax and National Insurance (illustrative)",
     rules: 6,
-    status: "rules",
-    covers: [],
-    rulesOnly: [
-      "For a sole trader or each partner: income tax, Class 4 and (to 2023-24) Class 2 National Insurance on the profit, as if it were the owner's only income",
+    status: "form",
+    covers: [
+      "For a sole trader or partnership: income tax, Class 4 and (to 2023-24) Class 2 National Insurance on the profit, as if it were the owner's only income, shown apart from the firm's taxes",
       "Illustrative only: in no firm or household total, since the household model already taxes this income",
     ],
+    rulesOnly: ["The number of partners in a partnership: the form assumes one, an upper bound"],
     law: "Income Tax (Trading and Other Income) Act 2005; Income Tax Act 2007; Social Security Contributions and Benefits Act 1992",
   },
   {
     id: "employer_costs",
     tax: "Statutory costs that are not taxes",
     rules: 21,
-    status: "rules",
-    covers: [],
+    status: "partly",
+    covers: ["Automatic enrolment minimum employer pension contributions, from the paybill and staff numbers, shown apart from the taxes"],
     rulesOnly: [
-      "Automatic enrolment minimum pension contributions",
+      "Automatic enrolment with pay split by the earnings trigger and upper limit",
       "The cost of meeting the National Minimum Wage",
       "Statutory sick, maternity, paternity, adoption, shared parental, parental bereavement and neonatal care pay, less what the firm recovers",
       "Protective awards for failing to consult on redundancies",

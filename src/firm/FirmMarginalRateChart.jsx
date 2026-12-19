@@ -228,7 +228,7 @@ export default function FirmMarginalRateChart({ result, yearLabel, name = "your-
   const vatShown = !hidden.includes("vat");
   const focusKey = sync?.setFocus ? sync.focus : null;
   const total = totalKey(vatShown);
-  const totalLabel = vatShown ? "Total rate on taxes and net VAT" : "Total rate on taxes borne";
+  const totalLabel = vatShown ? "Total rate on taxes and net VAT" : "Total rate on taxes excluding VAT";
 
   const partRows = useMemo(() => rateParts(sweep.baseline), [sweep]);
   const parts = useMemo(() => ratePartsInUse(partRows, vatShown), [partRows, vatShown]);
@@ -314,10 +314,10 @@ export default function FirmMarginalRateChart({ result, yearLabel, name = "your-
     ...parts.filter((part) => !hidden.includes(part.key)).map((part) => ({ label: part.label, color: part.color })),
     { label: totalLabel, color: TOTAL_COLOUR, type: "line" },
   ];
-  // Sole traders and partnerships pay income tax on profit, which the
-  // calculator does not cover: said where the rate would read as 0%
+  // Sole traders and partnerships pay income tax on profit, which is not in
+  // the firm's totals: said where the rate would read as 0%
   const noCorporationTax = result.flags?.pays_corporation_tax === false;
-  const totalWords = vatShown ? "taxes and net VAT" : "the taxes your firm bears";
+  const totalWords = vatShown ? "taxes and net VAT" : "the taxes your firm is liable for";
   const rateWords = yours ? rateSentence({ by: sweep.by, you, rate: yours.rate }) : null;
   const sentence = rateWords
     ? `${rateWords}${noCorporationTax && sweep.by === "profit" ? ` ${INCOME_TAX_NOTE}` : ""}`
@@ -486,7 +486,7 @@ export default function FirmMarginalRateChart({ result, yearLabel, name = "your-
             how: [
               `We calculate your firm again at 61 amounts of ${words.vary} from ${money(xMin)} to ${money(xMax)}, with PolicyEngine UK's draft firm rules for ${yearLabel}, holding every other input at your values.`,
               `At each amount, and at your own, the service adds ${money(words.bump)} more ${words.vary} and reports the extra tax as a share of it: that is the total rate.`,
-              "Each layer is one tax's part of the rate: its change from one amount to the next, scaled so the layers add up to the total. VAT's part, when shown, is the rate on taxes and VAT less the rate on taxes borne.",
+              "Each layer is one tax's part of the rate: its change from one amount to the next, scaled so the layers add up to the total. VAT's part, when shown, is the rate on taxes and VAT less the rate on taxes excluding VAT.",
               "Between two amounts the chart holds the rate at the lower one, so a threshold between them shows from the next amount on.",
               `The upright dashed line marks your own ${words.noun}; the rate there is worked out at your own amount.`,
             ],

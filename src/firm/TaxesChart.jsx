@@ -121,17 +121,17 @@ export const SWEEP_OPTIONS = Object.entries(SWEEP_WORDS).map(([value, words]) =>
 
 /** Said wherever corporation tax is £0 because the firm is not a company. */
 export const INCOME_TAX_NOTE =
-  "Sole traders and partnerships pay income tax on profit, not corporation tax, so corporation tax is £0 here; the calculator does not cover income tax.";
+  "Sole traders and partnerships pay income tax and National Insurance on profit, not corporation tax, so corporation tax is £0 here; the owners' tax is not in these totals.";
 
 /** What each tax is, for its chip's tip. */
 export const TAX_ABOUT = {
   corporation_tax:
-    "Tax on a company's taxable profits. Sole traders and partnerships pay income tax on profit instead, which the calculator does not cover.",
+    "Tax on a company's taxable profits. Sole traders and partnerships pay income tax on profit instead, which is not in these totals.",
   employer_ni: "Employer National Insurance on pay above the secondary threshold, less the Employment Allowance.",
   apprenticeship_levy: "A levy of 0.5% on a paybill over £3 million.",
   business_rates: "Rates on the rateable value of the firm's premises, less any reliefs.",
-  other: "Other taxes and levies the firm bears, less credits paid out to it (such as payable R&D credits), so it can be below zero.",
-  vat: "Net VAT paid over: VAT charged to customers less VAT on purchases. The firm collects it rather than bears it, so it is off at first; showing it adds it to the total line.",
+  other: "Other taxes and levies the firm is liable for, less credits paid out to it (such as payable R&D credits), so it can be below zero.",
+  vat: "Net VAT paid over: VAT charged to customers less VAT on purchases. The firm collects it from customers rather than paying it from its own pocket, so it is off at first; showing it adds it to the total line.",
 };
 
 /** The chart layers, one per tax in TAXES order (VAT last), each in its own colour. */
@@ -144,13 +144,13 @@ const Y_HEADROOM = 0.1;
 const TOTAL_COLOUR = CHART_COLOURS.ink;
 
 /**
- * The total line's series: taxes borne, or with VAT shown, taxes borne plus
+ * The total line's series: taxes other than VAT, or with VAT shown, those plus
  * net VAT (`all`, the model's own firm_tax).
  */
 export const totalKey = (vatShown) => (vatShown ? "all" : "borne");
 
 /** The total line's name. */
-export const totalName = (vatShown) => (vatShown ? "Taxes and net VAT" : "Taxes borne");
+export const totalName = (vatShown) => (vatShown ? "Taxes and net VAT" : "Taxes excluding VAT");
 
 /** The sweep as rows: x, each tax and the total, under current law. */
 export function taxRows(sweep, vatShown = false) {
@@ -197,7 +197,7 @@ export function ownFigures(result) {
 export function taxesSentence({ by, you, amount, vatShown = false }) {
   if (you === null || you === undefined || amount === null || amount === undefined || !Number.isFinite(amount)) return null;
   const at = sweepWords(by).at(you);
-  if (Math.round(amount) === 0) return `${at}, your firm ${vatShown ? "pays none of the taxes or VAT" : "bears none of the taxes"} the calculator covers.`;
+  if (Math.round(amount) === 0) return `${at}, your firm ${vatShown ? "pays none of the taxes or VAT" : "is liable for none of the taxes"} the calculator covers.`;
   return vatShown
     ? `${at}, your firm pays about ${money(amount)} a year in taxes and net VAT.`
     : `${at}, your firm pays about ${money(amount)} a year in taxes.`;
@@ -304,7 +304,7 @@ export default function TaxesChart({ result, yearLabel, name = "your-firm", sync
   const legendItems = [...shownLayers.map((layer) => ({ label: layer.label, color: layer.color })), { label: totalName(vatShown), color: TOTAL_COLOUR, type: "line" }];
   const noCorporationTax = result.flags?.pays_corporation_tax === false;
   const youSentence = taxesSentence({ by: sweep.by, you, amount: youAt, vatShown });
-  const totalWords = vatShown ? "the taxes it bears plus the net VAT it pays over" : "the taxes it bears (VAT, which it collects from customers, is left out)";
+  const totalWords = vatShown ? "the taxes it is liable for plus the net VAT it pays over" : "the taxes it is liable for (VAT, which it collects from customers, is left out)";
   const description = `Your firm's taxes as its ${words.vary} varies, by tax, while everything else stays at your values. The total is ${totalWords}.`;
 
   const download = {
@@ -525,7 +525,7 @@ export default function TaxesChart({ result, yearLabel, name = "your-firm", sync
               "Each layer is one tax, and the line is the total. A tax below zero (credits paid out to the firm) is drawn under £0.",
               vatShown
                 ? "The total includes net VAT: VAT charged to customers less VAT on purchases, which can be a refund."
-                : "The total is the taxes your firm bears. VAT is collected from customers, so it is left out unless you show it.",
+                : "The total is the taxes your firm is liable for. VAT is collected from customers, so it is left out unless you show it.",
               `The upright dashed line marks your own ${words.noun}; the figure there is your firm's own result.`,
             ],
             caveats: [noCorporationTax && INCOME_TAX_NOTE],

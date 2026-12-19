@@ -51,7 +51,7 @@ export function firmChips(onTaxes, onRate, noun) {
       key: "total",
       label: "Total",
       colour: CHART_COLOURS.text,
-      tip: "Total: the taxes your firm bears on the taxes card, and its whole marginal tax rate on the other. With VAT shown, both include net VAT.",
+      tip: "Total: the taxes your firm is liable for (VAT apart) on the taxes card, and its whole marginal tax rate on the other. With VAT shown, both include net VAT.",
     },
   ];
 }

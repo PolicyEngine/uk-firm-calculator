@@ -4,6 +4,7 @@ import FirmMethodView, { FIRM_METHOD_CONTENTS, FIRM_METHOD_SECTIONS, FIRM_TERMS,
 import { FORM_FIELDS, FORM_GROUPS } from "./firmInputs";
 import meta from "./fixtures/meta.json";
 import builderAnswer from "./fixtures/calculate-builder.json";
+import { RULES_BRANCH, RULES_COMMIT } from "./rulesCoverage";
 
 beforeEach(() => window.history.replaceState(null, "", "/?tab=methodology"));
 afterEach(cleanup);
@@ -51,10 +52,10 @@ describe("the firm Methodology tab", () => {
     expect(steps).toEqual(["1 Your answers", "2 One simulation", "3 Two totals", "4 The charts"]);
     const topics = [...section("how").querySelectorAll(".disclosure-title")].map((title) => title.textContent);
     for (const title of section("how").querySelectorAll(".disclosure-title")) expect(title.querySelector("svg")).toBeTruthy();
-    expect(topics).toEqual(["What each step of the form feeds", "What each tax needs", "Taxes borne and VAT", "The charts", "Where your firm sits", "Terms the calculator uses"]);
+    expect(topics).toEqual(["What each step of the form feeds", "What each tax needs", "Taxes and VAT", "The charts", "Where your firm sits", "Terms the calculator uses"]);
     const feeds = [...document.querySelectorAll("#firm-method-steps .method-fact dt")].map((term) => term.textContent);
     expect(feeds).toEqual(["Your firm", "Sales", "Staff", "Profit", "Investment", "Premises"]);
-    expect(text("how")).toContain("Taxes borne and VAT add up to the model's own firm_tax");
+    expect(text("how")).toContain("Those taxes and VAT add up to the model's own firm_tax, the firm's legal liability; the model's firm_borne_tax, taxes paid through prices, is not in it");
     expect(text("how")).toContain("Marginal tax rate: the extra tax on £1,000 more (£100 more of rateable value), per £1");
     const terms = [...document.querySelectorAll("#firm-method-terms dt")].map((term) => term.textContent);
     expect(terms).toEqual(FIRM_TERMS.map(([term]) => term));
@@ -101,7 +102,7 @@ describe("the firm Methodology tab", () => {
     }
     const sums = [...section("example").querySelectorAll(".firm-example-sum")].map((sum) => [sum.querySelector(".firm-example-sum-label").textContent, sum.querySelector("strong").textContent]);
     expect(sums).toEqual([
-      ["Taxes borne", "£91,825"],
+      ["Taxes excluding VAT", "£91,825"],
       ["VAT paid over", "£220,000"],
       ["In all", "£311,825"],
     ]);
@@ -117,7 +118,7 @@ describe("the firm Methodology tab", () => {
     // Each sentence once: the firm is named in the summary only
     expect(working.match(/builder/gi)).toHaveLength(1);
     const bar = section("example").querySelector(".firm-example-bar");
-    expect(bar.getAttribute("aria-label")).toBe("Share of taxes borne: Corporation tax 13%, Employer NI 74%, Business rates 12%");
+    expect(bar.getAttribute("aria-label")).toBe("Share of taxes excluding VAT: Corporation tax 13%, Employer NI 74%, Business rates 12%");
     expect(bar.children).toHaveLength(3);
   });
 
@@ -125,11 +126,10 @@ describe("the firm Methodology tab", () => {
     draw();
     expect(text("limits")).toContain("The rules' own limits are on Firm rules, the data's on Firm data.");
     const limits = [...section("limits").querySelectorAll(".firm-method-limits li")].map((item) => item.textContent);
-    expect(limits).toHaveLength(8);
-    expect(limits.join(" ")).toMatch(/same size.*April 2026.*standard rate.*In the rules, not on the form.*earlier draft of the rules.*Groups.*static.*bears/);
-    expect(limits[4]).toBe(
-      "The calculator runs an earlier draft of the rules (firm-creative-reliefs, pull request 3059): later rules, such as Scotland's 2027-28 poundage and its retail, hospitality and leisure reliefs, are not in its results",
-    );
+    expect(limits).toHaveLength(11);
+    expect(limits.join(" ")).toMatch(/same size.*April 2026.*standard rate.*In the rules, not on the form.*draft rules described on Firm rules.*restaurant or café.*Not covered: fuel duty.*average pay.*Groups.*static.*bears/);
+    expect(limits[4]).toBe(`The calculator runs the draft rules described on Firm rules (${RULES_BRANCH} at ${RULES_COMMIT}); none of them is merged yet`);
+    expect(limits.join(" ")).not.toMatch(/earlier draft|3059/);
     // Nothing the Firm rules or Firm data tab says: no rates, no rule counts, no table sizes
     const page = screen.getByTestId("firm-methodology").textContent;
     expect(page).not.toMatch(/626,000|2\.9 million|126 firm rules|55\.4p|ERIS|#2940/);

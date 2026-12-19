@@ -78,11 +78,11 @@ export function cardFacts(example) {
 }
 
 /**
- * The line under a card's figure: what most of the taxes it bears are.
+ * The line under a card's figure: what most of the taxes it is liable for are.
  * "All corporation tax" (the only one), "Mostly employer NI" (over half of
  * what it pays), "Largest: business rates" (none is half); ", less a
  * credit" where a credit lowers the total. A sole trader or partnership
- * that bears none: it pays income tax instead.
+ * that is liable for none: it pays income tax instead.
  */
 export function noteOf({ total, paid, credits, incomeTax }) {
   if (total === null) return "";
@@ -115,8 +115,8 @@ export function mixText({ mix, total, incomeTax }, yearLabel) {
   const held = mix.filter(({ amount }) => isNumber(amount) && Math.round(amount) !== 0);
   const words = held.map(({ name, amount }) => (amount < 0 ? `less a credit of ${money(-amount)} (${name})` : `${name} ${money(amount)}`));
   const parts = words.length > 0 ? `: ${words.join(", ")}` : "";
-  const note = incomeTax ? " It pays income tax on profit, not corporation tax; the calculator does not cover income tax." : "";
-  return `Taxes it bears in ${yearLabel} under current law, ${money(total ?? 0)}${parts}.${note}`;
+  const note = incomeTax ? " Its owner pays income tax and National Insurance on the profit, not corporation tax; that is not in this total." : "";
+  return `Taxes it is liable for in ${yearLabel} under current law, other than VAT, ${money(total ?? 0)}${parts}.${note}`;
 }
 
 // The bar's size: narrow, so that a seven-figure total ("£3,324,500",
@@ -200,7 +200,7 @@ function ExampleCard({ example, facts, Icon, index, pressed, yearLabel, loading,
         <span className="household-card-name">{example.title}</span>
       </button>
       <span className="household-card-result">
-        <Tip content={`The taxes it bears in ${yearLabel} under current law, excluding VAT`}>
+        <Tip content={`The taxes it is liable for in ${yearLabel} under current law, excluding VAT`}>
           <span className={`household-card-figure ${waiting ? "is-muted" : ""}`.trim()} id={idOf("result")}>
             {waiting ? (loading ? "Calculating…" : "Not available") : <TotalFigure total={total} />}
           </span>

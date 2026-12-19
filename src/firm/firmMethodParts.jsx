@@ -1,4 +1,4 @@
-import { Building2, CircleCheck, CircleSlash, Cpu, Fuel, Globe, GraduationCap, House, Landmark, Layers, Leaf, Receipt, UserRound, Users, Wallet } from "lucide-react";
+import { Building2, CircleCheck, CircleDashed, CircleSlash, Cpu, Fuel, Globe, GraduationCap, House, Landmark, Layers, Leaf, Receipt, UserRound, Users, Wallet } from "lucide-react";
 import SectionHeading from "../components/SectionHeading";
 
 /**
@@ -93,9 +93,10 @@ export function Subhead({ icon: Icon, children }) {
   );
 }
 
-/** What a part of the rules engine is: on the form, in the rules only, or not modelled yet. */
+/** What a part of the rules engine is: on the form, partly on it, in the rules only, or not modelled yet. */
 export const STATUS = {
   form: { label: "On the form", tone: "teal", Icon: CircleCheck },
+  partly: { label: "Partly on the form", tone: "teal", Icon: CircleDashed },
   rules: { label: "In the rules, not on the form", tone: "muted", Icon: Cpu },
   planned: { label: "Not yet modelled", tone: "warning", Icon: CircleSlash },
 };

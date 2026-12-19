@@ -2,12 +2,21 @@
 
 The firm counterpart of the Scottish Budget dashboard's household service
 (src/scottish_budget/api.py there). It runs on the draft policyengine-uk firm
-rules (#2940 and the PRs stacked on it) and is local only.
+rules (#2940 and the PRs stacked on it, up to firm-statutory-costs at
+c54f7b387) and is local only.
 
 Totals follow the model's own aggregates:
-  - taxes the firm bears = firm_tax - firm_vat
+  - taxes the firm is liable for, excluding VAT = firm_tax - firm_vat
+    (the "borne" total below; it is liability, not the model's
+    firm_borne_tax, the taxes borne through prices, which the form's inputs
+    cannot drive)
   - VAT the firm pays over = firm_vat (net output VAT, collected from customers)
   - all taxes = firm_tax
+
+Two other figures sit beside the totals, never inside them: the employer's
+minimum pension contribution (a cost set by law, not a tax) and, for sole
+traders and partnerships, the owners' illustrative income tax and NI on the
+profit (the household model counts that tax, so it is not a firm total).
 """
 
 from __future__ import annotations
@@ -218,6 +227,14 @@ def clean_inputs(raw: Mapping[str, Any]) -> dict:
     return x
 
 
+def rates_relief_class(x: Mapping[str, Any]) -> str:
+    """The property class for the Scottish and Welsh retail, hospitality and
+    leisure reliefs (ignored in England and Northern Ireland)."""
+    if not x["rhl_property"]:
+        return "NONE"
+    return "RESTAURANT" if x["sector"] == "I" else "RETAIL_LEISURE_OTHER"
+
+
 def firm_values(x: Mapping[str, Any], vat_rate: float) -> dict:
     """Model inputs for one firm, from cleaned friendly inputs."""
     turnover = x["turnover"]
@@ -260,6 +277,11 @@ def firm_values(x: Mapping[str, Any], vat_rate: float) -> dict:
         # its own share of the total
         "firm_largest_property_rateable_value": x["rateable_value"] / max(x["n_properties"], 1),
         "firm_is_rhl_property": x["rhl_property"],
+        # Scotland and Wales give retail, hospitality and leisure relief by
+        # the property's class: accommodation and food (SIC section I) is
+        # taken as a restaurant or café, any other such property as retail,
+        # leisure or other
+        "firm_rates_relief_property_class": rates_relief_class(x),
         # In Wales, a shop gets the lower retail multiplier
         "firm_is_wales_retail_property": x["rhl_property"] and region == "WALES",
         # A property the firm had before the 2026 revaluation is taken to have
@@ -298,13 +320,10 @@ TAXES = [
          ("firm_business_rates_reliefs", "Reliefs", "credit"),
          ("firm_transitional_relief_supplement", "1p Transitional Relief Supplement", "amount"),
      ]},
+    # Every other term of firm_tax, less the credits it pays out (filled in
+    # below from the model's own list)
     {"id": "other", "label": "Other taxes and levies", "variable": None, "kind": "borne",
-     "sum": ["bank_surcharge", "supplementary_charge", "soft_drinks_industry_levy",
-             "plastic_packaging_tax", "residential_property_developer_tax",
-             "digital_services_tax", "energy_profits_levy"],
-     "less": ["firm_rdec_excess_payable", "firm_rd_payable_credit",
-              "firm_creative_expenditure_credit_payable", "firm_cultural_payable_credit"],
-     "children": []},
+     "sum": [], "less": [], "children": []},
     {"id": "vat", "label": "VAT", "variable": "firm_vat", "kind": "collected",
      "children": [
          ("firm_output_vat", "VAT charged on sales", "amount"),
@@ -312,6 +331,28 @@ TAXES = [
      ]},
 ]
 BORNE = [t["id"] for t in TAXES if t["kind"] == "borne"]
+
+
+def _fill_other() -> None:
+    """Other taxes and levies: the terms of firm_tax no other row holds, so a
+    tax the rules add later is counted without a change here."""
+    firm_tax = system.variables["firm_tax"]
+    held = {t["variable"] for t in TAXES if t["variable"]}
+    held |= {v for t in TAXES if t["id"] != "other" for v in t.get("sum", [])}
+    other = next(t for t in TAXES if t["id"] == "other")
+    other["sum"] = [v for v in firm_tax.adds if v not in held]
+    other["less"] = list(firm_tax.subtracts or [])
+
+
+_fill_other()
+
+# Beside the totals, never in them
+OTHER_COSTS = [
+    {"id": "pension", "variable": "firm_auto_enrolment_employer_contribution",
+     "label": "Minimum employer pension contribution (not a tax)"},
+    {"id": "owner_tax", "variable": "firm_owner_personal_tax",
+     "label": "Owners' income tax and National Insurance on the profit (illustrative)"},
+]
 
 
 def _array(sim: Simulation, variable: str) -> np.ndarray:
@@ -408,6 +449,8 @@ def run_job(x: dict, reform: dict | None, sweep: str | None, extra: dict | None 
     t = tax_arrays(sim)
     n = len(names)
     out = {"firms": {name: {k: round(float(v[i]), 2) for k, v in t.items()} for i, name in enumerate(names)}}
+    costs = {c["id"]: _array(sim, c["variable"]) for c in OTHER_COSTS}
+    out["costs"] = {name: {k: round(float(v[i]), 2) for k, v in costs.items()} for i, name in enumerate(names)}
     if x is not None:
         out["detail"] = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in detail_rows(sim).items()}
     if sweep:
@@ -474,6 +517,25 @@ def _round(v: float) -> float:
     return round(float(v), 2)
 
 
+def other_costs(base: Mapping[str, float], ref: Mapping[str, float], x: Mapping[str, Any]) -> list[dict]:
+    """The figures beside the totals, each with its current-law and reform
+    amounts; never added to a total.
+
+    A company whose only employee is its director usually has no automatic
+    enrolment duties, which the model does not know: its pension
+    contribution is given as 0, marked excluded, with the model's figure
+    kept as model_baseline."""
+    out = []
+    for c in OTHER_COSTS:
+        b, r = base[c["id"]], ref[c["id"]]
+        row = {"id": c["id"], "label": c["label"]}
+        if c["id"] == "pension" and x.get("single_director"):
+            row |= {"excluded": "single_director", "model_baseline": b}
+            b = r = 0.0
+        out.append(row | {"baseline": b, "reform": r, "change": _round(r - b)})
+    return out
+
+
 def _calculate(x: dict, policies: dict, sweep: str) -> dict:
     ordered = [p["id"] for p in POLICIES if p["id"] in policies]
     reform = reform_dict({pid: policies[pid] for pid in ordered})
@@ -511,6 +573,7 @@ def _calculate(x: dict, policies: dict, sweep: str) -> dict:
         "totals": {k: {"baseline": base[k], "reform": ref[k], "change": _round(ref[k] - base[k])}
                    for k in ("borne", "vat", "all")},
         "steps": steps,
+        "other_costs": other_costs(runs[0]["costs"]["you"], runs[-1]["costs"]["you"], x),
         "flags": {
             "vat_registered": {"baseline": details[0]["firm_vat_registered"], "reform": details[-1]["firm_vat_registered"]},
             "pays_corporation_tax": details[0]["firm_liable_to_corporation_tax"],
@@ -537,9 +600,9 @@ MEASURES = [
     ("profit_margin", "Profit margin", "share"),
     ("pay_share", "Pay as a share of turnover", "share"),
     ("turnover_per_employee", "Turnover per employee", "money"),
-    ("taxes_borne", "Taxes borne", "money"),
-    ("tax_share_turnover", "Taxes borne as a share of turnover", "share"),
-    ("tax_per_employee", "Taxes borne per employee", "money"),
+    ("taxes_borne", "Taxes, excluding VAT", "money"),
+    ("tax_share_turnover", "Taxes, excluding VAT, as a share of turnover", "share"),
+    ("tax_per_employee", "Taxes, excluding VAT, per employee", "money"),
     ("ct_effective_rate", "Corporation tax as a share of profit", "share"),
 ]
 SIZE_BANDS = [(0, 0, "0"), (1, 9, "1-9"), (10, 49, "10-49"), (50, 249, "50-249"), (250, 1e12, "250+")]
@@ -677,6 +740,7 @@ def _example_cards(key: str) -> list[dict]:
             "totals": {k: {"baseline": b[k], "reform": r[k], "change": _round(r[k] - b[k])} for k in ("borne", "vat", "all")},
             "taxes": {t: {"baseline": b[t], "reform": r[t], "change": changes[t]} for t in labels},
             "biggest": labels[biggest] if abs(changes[biggest]) > 0.5 else None,
+            "other_costs": other_costs(runs[0]["costs"][ex["id"]], runs[-1]["costs"][ex["id"]], clean_inputs(ex["inputs"])),
         })
     return cards
 
@@ -700,5 +764,5 @@ def meta() -> dict:
         "default_inputs": DEFAULT_INPUTS,
         "sweeps": [{"value": k, "label": v["label"]} for k, v in SWEEPS.items()],
         "examples": [{k: ex[k] for k in ("id", "icon", "title", "short", "description", "inputs")} for ex in EXAMPLES],
-        "model": "policyengine-uk draft firm rules (PR #2940 and stack), local",
+        "model": "policyengine-uk draft firm rules (PR #2940 and stack, firm-statutory-costs at c54f7b387), local",
     }

@@ -33,3 +33,27 @@
 .household-results.firm-details .single-year-details {
   margin-top: 0;
 }
+
+/* Other costs set by law (OtherCosts): under the bars, apart from the
+   taxes' total, in the About section's row style */
+.result-card .firm-other-costs {
+  margin: 0 28px 12px;
+}
+
+@media (max-width: 599px) {
+  .result-card .firm-other-costs {
+    margin: 0 16px 8px;
+  }
+}
+
+.firm-other-costs-lead {
+  margin: 0 0 4px;
+  padding-left: 23px;
+  font-size: var(--fs-caption);
+  color: var(--pe-gray-600);
+}
+
+.firm-other-costs-notes {
+  margin: 6px 0 0 23px;
+  font-size: var(--fs-caption);
+}
