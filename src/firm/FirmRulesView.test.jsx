@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import FirmRulesView, { FIRM_RULES_CONTENTS, FIRM_RULES_SECTIONS, RULE_LIMITS } from "./FirmRulesView";
 import { STATUS } from "./firmMethodParts";
-import { COVERAGE, NOT_YET, PULL_REQUESTS, RULES_COMMIT, RULES_TESTS } from "./rulesCoverage";
+import { CALCULATOR_RULES, COVERAGE, NOT_YET, PULL_REQUESTS, RULES_BRANCH, RULES_COMMIT, RULES_TESTS, RULES_TOTAL, SIDE_PULL_REQUESTS } from "./rulesCoverage";
 import meta from "./fixtures/meta.json";
 
 beforeEach(() => window.history.replaceState(null, "", "/?tab=rules"));
@@ -35,8 +35,8 @@ describe("the Firm rules tab", () => {
     draw();
     const facts = [...section("overview").querySelectorAll(".method-fact")].map((fact) => [fact.querySelector("dt").textContent, fact.querySelector("dd").textContent]);
     expect(facts.map(([term]) => term)).toEqual(["Model", "Rules", "Inputs", "Law", "Tests", "Status"]);
-    expect(Object.fromEntries(facts).Rules).toBe("126 firm rules across 7 areas");
-    expect(Object.fromEntries(facts).Inputs).toBe("127 facts about a firm that the rules read");
+    expect(Object.fromEntries(facts).Rules).toBe("172 firm rules across 12 areas");
+    expect(Object.fromEntries(facts).Inputs).toBe("207 facts about a firm that the rules read");
     expect(Object.fromEntries(facts).Tests).toBe(`${RULES_TESTS.yamlCases} cases worked from the law, and ${RULES_TESTS.pythonTests} further checks`);
   });
 
@@ -47,6 +47,8 @@ describe("the Firm rules tab", () => {
     const topics = [...section("how").querySelectorAll(".disclosure-title")].map((title) => title.textContent);
     expect(topics).toEqual(["Parameters and the law", "Tests"]);
     expect(text("how")).toContain(`${RULES_TESTS.yamlCases} worked cases in ${RULES_TESTS.yamlFiles} files`);
+    expect(text("how")).toContain(`${RULES_TESTS.pythonTests} checks in ${RULES_TESTS.pythonFiles} files`);
+    expect(text("how")).toContain("pull request 3083, not counted here");
   });
 
   it("quotes the 2027-28 rules from the model's current law", () => {
@@ -77,7 +79,7 @@ describe("the Firm rules tab", () => {
 
   it("shows what the rules engine covers, an area a card, with its rules, status and law", () => {
     draw();
-    expect(text("coverage")).toContain("The calculator's form asks for what 5 of the 7 areas need; the rest are in the rules only.");
+    expect(text("coverage")).toContain("The calculator's form asks for what 5 of the 12 areas need; the rest are in the rules only.");
     const legend = section("coverage").querySelector(".firm-coverage-legend");
     expect([...legend.querySelectorAll(".firm-status")].map((chip) => chip.textContent)).toEqual(Object.values(STATUS).map(({ label }) => label));
     const cards = [...section("coverage").querySelectorAll(".firm-coverage-card")];
@@ -95,23 +97,31 @@ describe("the Firm rules tab", () => {
     }
   });
 
-  it("lists what the rules do not cover yet, sole traders' income tax first, and where they depart from the law", () => {
+  it("counts the rules of each area so that, with the four firm totals, they make the whole", () => {
+    expect(COVERAGE.reduce((sum, area) => sum + area.rules, 0)).toBe(RULES_TOTAL - 4);
+    expect(new Set(COVERAGE.map((area) => area.id)).size).toBe(COVERAGE.length);
+  });
+
+  it("lists what the rules do not cover yet, the taxes drafted beside them first, and where they depart from the law", () => {
     draw();
     const items = [...section("limits").querySelectorAll(".firm-method-not-yet li")].map((item) => item.textContent);
     expect(items).toEqual(NOT_YET);
-    expect(items[0]).toMatch(/^Income tax and Class 4 National Insurance on the profits of sole traders and partnerships/);
+    expect(items[0]).toMatch(/^Air passenger duty, diverted profits tax, and alcohol and tobacco duty paid by firms: drafted in pull request 3134/);
+    expect(items.join(" ")).not.toMatch(/sole traders|fuel duty|bank levy|Stamp Duty Land Tax on business property/i);
     const limits = [...section("limits").querySelectorAll(".firm-method-limits li")].map((item) => item.textContent);
     expect(limits).toHaveLength(RULE_LIMITS.length);
-    expect(limits[0]).toContain("55.4p and 56.7p");
+    expect(limits.join(" ")).not.toContain("55.4p and 56.7p");
+    expect(limits[0]).toMatch(/^Wales in 2027-28/);
     expect(limits.join(" ")).toMatch(/Wales.*2026-27.*ERIS.*supplement/);
   });
 
-  it("names the model version: the draft pull requests, the commit, and that it is not released", () => {
+  it("names the model version: the draft pull requests, those beside them, the commit, the calculator's branch, and that it is not released", () => {
     draw();
     const links = within(section("version")).getAllByRole("link").filter((link) => link.getAttribute("target") === "_blank");
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(PULL_REQUESTS.map(({ number }) => `https://github.com/PolicyEngine/policyengine-uk/pull/${number}`));
-    expect(links.every((link) => link.getAttribute("target") === "_blank")).toBe(true);
-    expect(section("version").querySelector("code").textContent).toBe(RULES_COMMIT);
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([...PULL_REQUESTS, ...SIDE_PULL_REQUESTS].map(({ number }) => `https://github.com/PolicyEngine/policyengine-uk/pull/${number}`));
+    expect(section("version").querySelectorAll(".firm-rules-side-prs li")).toHaveLength(SIDE_PULL_REQUESTS.length);
+    expect([...section("version").querySelectorAll("code")].map((code) => code.textContent)).toEqual([RULES_COMMIT, RULES_BRANCH, CALCULATOR_RULES.branch]);
+    expect(text("version")).toContain(`The calculator runs an earlier branch, ${CALCULATOR_RULES.branch} (#${CALCULATOR_RULES.number}): rules added after it are not in its results`);
     expect(text("version")).toContain("This page is a prototype, not released.");
   });
 

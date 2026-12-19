@@ -12,7 +12,7 @@ The calculator also shows how the taxes move across profit, and where the firm s
 
 **Status: prototype.** The firm rules are a draft and the sector figures come from an unreleased firm dataset. Results are not official estimates.
 
-- **Firm rules:** PolicyEngine UK's draft firm entity and firm-side tax rules, from the stack starting at [PolicyEngine/policyengine-uk#2940](https://github.com/PolicyEngine/policyengine-uk/pull/2940). The calculator runs on its top branch, `firm-creative-reliefs` ([#3059](https://github.com/PolicyEngine/policyengine-uk/pull/3059)).
+- **Firm rules:** PolicyEngine UK's draft firm entity and firm-side tax rules, from the stack starting at [PolicyEngine/policyengine-uk#2940](https://github.com/PolicyEngine/policyengine-uk/pull/2940). The calculator runs on an earlier branch of that stack, `firm-creative-reliefs` ([#3059](https://github.com/PolicyEngine/policyengine-uk/pull/3059)). The stack's top is now `firm-statutory-costs` ([#3139](https://github.com/PolicyEngine/policyengine-uk/pull/3139)), which the Firm rules tab describes; rules added after #3059 are not in the calculator's results.
 - **Sector comparison:** weighted percentiles by SIC section in `api/data/sector_stats.json`. They come from a draft build of the UK firm data in [PolicyEngine/microcosm](https://github.com/PolicyEngine/microcosm), with headcount matched to turnover. That build is not released and failed one of its pre-registered checks. The file holds only percentiles and shares, with no firm-level rows.
 
 The page layout comes from the household calculator in [PolicyEngine/uk-scottish-budget-2027-28](https://github.com/PolicyEngine/uk-scottish-budget-2027-28), and some of that dashboard's components are still in `src/components`.

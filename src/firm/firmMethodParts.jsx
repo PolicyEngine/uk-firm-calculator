@@ -1,4 +1,4 @@
-import { Building2, CircleCheck, CircleSlash, Cpu, GraduationCap, Landmark, Layers, Receipt, Users, Wallet } from "lucide-react";
+import { Building2, CircleCheck, CircleSlash, Cpu, Fuel, Globe, GraduationCap, House, Landmark, Layers, Leaf, Receipt, UserRound, Users, Wallet } from "lucide-react";
 import SectionHeading from "../components/SectionHeading";
 
 /**
@@ -17,6 +17,11 @@ export const TAX_ICONS = {
   other: Layers,
   vat: Receipt,
   employer_costs: Wallet,
+  property_transactions: House,
+  pillar_two: Globe,
+  product_taxes: Leaf,
+  borne_taxes: Fuel,
+  owners: UserRound,
 };
 
 /** The law's fixed amounts for 2027-28 that the service does not send (meta.current_law has the rest). */

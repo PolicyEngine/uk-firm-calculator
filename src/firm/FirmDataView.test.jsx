@@ -116,6 +116,12 @@ describe("the firm Data tab", () => {
     expect(text("gaps")).toContain(`${thousands(largest.model_firms)} firms with 1,000 or more staff against BPE's ${thousands(largest.bpe_registered_firms)}`);
   });
 
+  it("names the planned moves into Chronicle and onto the Frame as drafts", () => {
+    draw();
+    expect(text("gaps")).toContain("are in a draft pull request (Chronicle 486)");
+    expect(text("gaps")).toContain("is a draft pull request (Microcosm 2209)");
+  });
+
   it("carries no local paths or firm identifiers", () => {
     const raw = JSON.stringify(summary);
     expect(raw).not.toMatch(/\/Users\//);

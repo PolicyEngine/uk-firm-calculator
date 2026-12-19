@@ -125,8 +125,11 @@ describe("the firm Methodology tab", () => {
     draw();
     expect(text("limits")).toContain("The rules' own limits are on Firm rules, the data's on Firm data.");
     const limits = [...section("limits").querySelectorAll(".firm-method-limits li")].map((item) => item.textContent);
-    expect(limits).toHaveLength(7);
-    expect(limits.join(" ")).toMatch(/same size.*April 2026.*standard rate.*In the rules, not on the form.*Groups.*static.*bears/);
+    expect(limits).toHaveLength(8);
+    expect(limits.join(" ")).toMatch(/same size.*April 2026.*standard rate.*In the rules, not on the form.*earlier draft of the rules.*Groups.*static.*bears/);
+    expect(limits[4]).toBe(
+      "The calculator runs an earlier draft of the rules (firm-creative-reliefs, pull request 3059): later rules, such as Scotland's 2027-28 poundage and its retail, hospitality and leisure reliefs, are not in its results",
+    );
     // Nothing the Firm rules or Firm data tab says: no rates, no rule counts, no table sizes
     const page = screen.getByTestId("firm-methodology").textContent;
     expect(page).not.toMatch(/626,000|2\.9 million|126 firm rules|55\.4p|ERIS|#2940/);

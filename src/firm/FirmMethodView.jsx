@@ -14,6 +14,7 @@ import {
   Database,
   FlaskConical,
   Gavel,
+  GitBranch,
   TriangleAlert as AlertTriangle,
   Hammer,
   Info,
@@ -34,6 +35,7 @@ import { Topic } from "../components/methodology/MethodUi";
 import { TAX_COLOURS, YEAR_LABEL, money, pct } from "./firmData";
 import { DEFAULT_INPUTS, FORM_FIELDS, FORM_GROUPS } from "./firmInputs";
 import { Bullets, FIXED, MethodSection as Section, TAX_ICONS, TopicTitle, pence } from "./firmMethodParts";
+import { CALCULATOR_RULES } from "./rulesCoverage";
 import "../components/methodology/Methodology.css";
 import "./FirmMethod.css";
 
@@ -296,6 +298,7 @@ export default function FirmMethodView({ meta }) {
                 [CalendarDays, "A property held before April 2026 is taken to have had the same rateable value then: no transitional relief, but the 1p supplement in England"],
                 [Receipt, "VAT on purchases is taken at the standard rate"],
                 [Cpu, "Anything the form does not ask about is taken as nil: Firm rules marks these “In the rules, not on the form”"],
+                [GitBranch, `The calculator runs an earlier draft of the rules (${CALCULATOR_RULES.branch}, pull request ${CALCULATOR_RULES.number}): later rules, such as Scotland's 2027-28 poundage and its retail, hospitality and leisure reliefs, are not in its results`],
                 [Briefcase, "Groups of companies, beyond the number of associated companies"],
                 [Pause, "Changes in how the firm behaves: every figure is static"],
                 [Info, "Who bears the taxes in the end: customers, staff or owners"],

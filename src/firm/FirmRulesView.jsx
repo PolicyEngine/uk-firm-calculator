@@ -26,7 +26,7 @@ import {
 import FactList from "../components/methodology/FactList";
 import MethodContents from "../components/methodology/MethodContents";
 import { ExternalLink, Topic } from "../components/methodology/MethodUi";
-import { COVERAGE, FIRM_INPUTS_TOTAL, NOT_YET, PULL_REQUESTS, RULES_COMMIT, RULES_TESTS, RULES_TOTAL } from "./rulesCoverage";
+import { CALCULATOR_RULES, COVERAGE, FIRM_INPUTS_TOTAL, NOT_YET, PULL_REQUESTS, RULES_BRANCH, RULES_COMMIT, RULES_TESTS, RULES_TOTAL, SIDE_PULL_REQUESTS } from "./rulesCoverage";
 import { TAX_COLOURS, YEAR_LABEL, money, pct } from "./firmData";
 import { Bullets, FIXED, MethodSection as Section, StatusChip, Subhead, TAX_ICONS, TopicTitle, pence } from "./firmMethodParts";
 import "../components/methodology/Methodology.css";
@@ -67,7 +67,6 @@ const amount = (value) => (Math.abs(value) >= 1_000_000 ? `£${(value / 1_000_00
 
 /** The rules' own limits: where the model departs from the law for 2027-28. */
 export const RULE_LIMITS = [
-  [MapIcon, "Scotland in 2027-28: the intermediate and higher poundage (55.4p and 56.7p) and the new retail, hospitality and leisure reliefs are not in yet; the model carries the 2026-27 values forward"],
   [MapIcon, "Wales in 2027-28: the multipliers are not yet published; the model carries the 2026-27 values forward"],
   [Cpu, "The R&D-intensive SME credit (ERIS) is applied whenever the firm qualifies; in law the firm chooses it"],
   [Building2, "The model charges the 1p supplement on property that also gets small business rate relief"],
@@ -154,7 +153,8 @@ export default function FirmRulesView({ meta }) {
                 [Building2, "The Firm entity: a situation or dataset without firms gives the same household results as before"],
                 [Layers, "Simulations over about 200 synthetic firms, each tax checked against an independent calculation"],
                 [ShieldCheck, "A guard that the firm rules leave every household tax and benefit unchanged"],
-                [ListChecks, `The link to the firm data's columns, and the documentation's worked examples (${tests.pythonTests} checks in ${tests.pythonFiles} files)`],
+                [ListChecks, `With each tax's own checks, the link to the firm data's columns and the documentation's worked examples: ${tests.pythonTests} checks in ${tests.pythonFiles} files`],
+                [GitPullRequest, "A draft audit (pull request 3083, not counted here) adds 1,455 cases from two independent verifiers for each area and 44 from one, each worked from the law without reading the rules' code"],
               ]}
             />
           </Topic>
@@ -260,21 +260,22 @@ export default function FirmRulesView({ meta }) {
           note={
             <>
               <Subhead icon={GitPullRequest}>Draft pull requests to policyengine-uk</Subhead>
-              <Bullets
-                items={PULL_REQUESTS.map(({ number, title }) => [
-                  GitPullRequest,
-                  <>
-                    <ExternalLink href={`https://github.com/PolicyEngine/policyengine-uk/pull/${number}`}>#{number}</ExternalLink> {title}
-                  </>,
-                ])}
-              />
+              <PullRequestList items={PULL_REQUESTS} />
+              <Subhead icon={Layers}>Beside them, not counted on this page</Subhead>
+              <PullRequestList items={SIDE_PULL_REQUESTS} className="firm-rules-side-prs" />
               <Subhead icon={Cpu}>This build</Subhead>
               <Bullets
                 items={[
                   [
                     GitCommitHorizontal,
                     <>
-                      Rules at commit <code>{RULES_COMMIT}</code>
+                      Rules on this page at commit <code>{RULES_COMMIT}</code>, the head of <code>{RULES_BRANCH}</code>
+                    </>,
+                  ],
+                  [
+                    TriangleAlert,
+                    <>
+                      The calculator runs an earlier branch, <code>{CALCULATOR_RULES.branch}</code> (#{CALCULATOR_RULES.number}): rules added after it are not in its results
                     </>,
                   ],
                   ...(meta.model ? [[Cpu, `Service: ${meta.model}`]] : []),
@@ -286,6 +287,21 @@ export default function FirmRulesView({ meta }) {
         />
       </div>
     </div>
+  );
+}
+
+/** A list of pull requests, each linked by its number. */
+function PullRequestList({ items, className }) {
+  return (
+    <Bullets
+      className={className}
+      items={items.map(({ number, title }) => [
+        GitPullRequest,
+        <>
+          <ExternalLink href={`https://github.com/PolicyEngine/policyengine-uk/pull/${number}`}>#{number}</ExternalLink> {title}
+        </>,
+      ])}
+    />
   );
 }
 

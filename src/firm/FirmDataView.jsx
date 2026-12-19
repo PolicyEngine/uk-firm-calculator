@@ -577,7 +577,8 @@ export default function FirmDataView({ summary = SUMMARY }) {
                 [Building2, `Rateable values are assigned by headcount rank in England only, and not fitted to business rates receipts: English rates come out ${pct((taxes.find((t) => t.key === "firm_business_rates")?.ratio ?? 1) - 1, 0)} high.`],
                 [CircleSlash, "No bank, oil and gas, or other sector flags yet, so the bank surcharge and sector taxes give £0."],
                 [CircleSlash, "No capital spending, losses or group relief yet, so capital allowances and loss relief are not in the table's taxes."],
-                [Database, "The sources are being moved into Chronicle, PolicyEngine's source registry, so builds read published packages rather than local files."],
+                [Database, "The sources are being moved into Chronicle, PolicyEngine's source registry, so builds read published packages rather than local files. The first packages, with the ONS sector targets (Tables 8 and 3) extracted again, are in a draft pull request (Chronicle 486)."],
+                [Layers, "The firm table is moving onto Microcosm's shared Frame, which the household data uses. The first step, a Frame that holds firms with no members, is a draft pull request (Microcosm 2209)."],
               ]}
             />
           }
