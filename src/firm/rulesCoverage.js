@@ -189,9 +189,9 @@ export const COVERAGE = [
       "Landfill tax and the aggregates levy",
       "Carbon price support on fuel for generating electricity",
       "Air passenger duty, on the chargeable passengers an aircraft operator carries, by distance band and class",
-      "Alcohol and tobacco duty on what the firm releases as producer, importer or warehousekeeper, with draught relief and small producer relief",
+      "Alcohol duty, with draught relief and small producer relief, and tobacco duty, on what the firm releases as producer, importer or warehousekeeper",
     ],
-    law: "Tobacco Products Duty Act 1979; Finance Act 1994, Part 1 (air passenger duty); Finance Act 1996 (landfill tax); Finance Act 2000, Schedule 6 (carbon price support); Finance Act 2001 (aggregates levy); Finance Act 2017, Part 2 (soft drinks); Finance Act 2021, Part 2 (plastic packaging); Finance (No. 2) Act 2023, Part 2 (alcohol duty)",
+    law: "Tobacco Products Duty Act 1979; Finance Act 1994, sections 28 and 30 (air passenger duty); Finance Act 1996 (landfill tax); Finance Act 2000, Schedule 6 (carbon price support); Finance Act 2001 (aggregates levy); Finance Act 2017, Part 2 (soft drinks); Finance Act 2021, Part 2 (plastic packaging); Finance (No. 2) Act 2023, Part 2 (alcohol duty)",
   },
   {
     id: "borne_taxes",
