@@ -26,7 +26,7 @@ import "./FirmSectorPosition.css";
 
 export const SECTION_ID = "firm-where-you-sit";
 export const SOURCE_NOTE =
-  "Experimental draft data: the comparison uses PolicyEngine's draft sample of UK firms, weighted to UK businesses registered for VAT or PAYE. Their figures are 2024-25 values, not uprated, taxed under an earlier version of the 2027-28 draft rules than your firm's result, so the percentiles are approximate.";
+  "Experimental draft data: the comparison uses PolicyEngine's draft sample of UK firms, weighted to UK businesses registered for VAT or PAYE. Their figures are 2024-25 values, not uprated, so the percentiles are approximate. They are taxed under the same 2027-28 draft rules as your firm's result.";
 
 /** The measures in three groups, in the strips' order. */
 export const MEASURE_GROUPS = [

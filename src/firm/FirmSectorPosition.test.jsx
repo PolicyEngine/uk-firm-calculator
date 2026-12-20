@@ -43,6 +43,9 @@ describe("FirmSectorPosition", () => {
     expect(screen.queryByText(SOURCE_NOTE)).toBeNull();
     fireEvent.focus(pill);
     expect(screen.getByRole("tooltip").textContent).toBe(SOURCE_NOTE);
+    // The sector figures are worked out on the calculator's own rules
+    expect(SOURCE_NOTE).toContain("same 2027-28 draft rules as your firm's result");
+    expect(SOURCE_NOTE).not.toMatch(/earlier/);
   });
 
   it("draws a strip for every measure, in three groups and two columns", () => {
