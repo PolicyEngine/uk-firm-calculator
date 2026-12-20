@@ -27,7 +27,7 @@ import {
 import FactList from "../components/methodology/FactList";
 import MethodContents from "../components/methodology/MethodContents";
 import { ExternalLink, Topic } from "../components/methodology/MethodUi";
-import { COVERAGE, FIRM_INPUTS_TOTAL, NOT_YET, PULL_REQUESTS, RULES_BRANCH, RULES_COMMIT, RULES_TESTS, RULES_TOTAL, SIDE_PULL_REQUESTS } from "./rulesCoverage";
+import { COVERAGE, FIRM_INPUTS_TOTAL, NOT_YET, PULL_REQUESTS, RULES_BRANCH, RULES_COMMIT, RULES_MERGED, RULES_TESTS, RULES_TOTAL, SIDE_PULL_REQUESTS } from "./rulesCoverage";
 import { TAX_COLOURS, YEAR_LABEL, money, pct } from "./firmData";
 import { Bullets, FIXED, MethodSection as Section, STATUS, StatusChip, Subhead, TAX_ICONS, TopicTitle, pence } from "./firmMethodParts";
 import "../components/methodology/Methodology.css";
@@ -270,10 +270,10 @@ export default function FirmRulesView({ meta }) {
                   [
                     GitCommitHorizontal,
                     <>
-                      Rules on this page at commit <code>{RULES_COMMIT}</code>, the head of <code>{RULES_BRANCH}</code>
+                      Rules on this page at commit <code>{RULES_COMMIT}</code>, the head of <code>{RULES_BRANCH}</code>, with pull request {RULES_MERGED.number} merged in at <code>{RULES_MERGED.head}</code>
                     </>,
                   ],
-                  [Calculator, "The calculator runs the same commit"],
+                  [Calculator, "The calculator runs the same rules"],
                   ...(meta.model ? [[Cpu, `Service: ${meta.model}`]] : []),
                   [Clock, "Not released: the rules and this page may change"],
                 ]}

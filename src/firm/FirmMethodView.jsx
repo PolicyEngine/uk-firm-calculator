@@ -35,7 +35,7 @@ import { Topic } from "../components/methodology/MethodUi";
 import { TAX_COLOURS, YEAR_LABEL, money, pct } from "./firmData";
 import { DEFAULT_INPUTS, FORM_FIELDS, FORM_GROUPS } from "./firmInputs";
 import { Bullets, FIXED, MethodSection as Section, TAX_ICONS, TopicTitle, pence } from "./firmMethodParts";
-import { RULES_BRANCH, RULES_COMMIT } from "./rulesCoverage";
+import { RULES_BRANCH, RULES_COMMIT, RULES_MERGED } from "./rulesCoverage";
 import "../components/methodology/Methodology.css";
 import "./FirmMethod.css";
 
@@ -300,7 +300,7 @@ export default function FirmMethodView({ meta }) {
                 [CalendarDays, "A property held before April 2026 is taken to have had the same rateable value then: no transitional relief, but the 1p supplement in England"],
                 [Receipt, "VAT on purchases is taken at the standard rate"],
                 [Cpu, "Anything the form does not ask about is taken as nil: Firm rules marks these “In the rules, not on the form”"],
-                [GitBranch, `The calculator runs the draft rules described on Firm rules (${RULES_BRANCH} at ${RULES_COMMIT}); none of them is merged yet`],
+                [GitBranch, `The calculator runs the draft rules described on Firm rules (${RULES_BRANCH} at ${RULES_COMMIT}, with pull request ${RULES_MERGED.number} merged in); none of them is in policyengine-uk yet`],
                 [Building2, "In Scotland and Wales, a retail, hospitality or leisure property in accommodation and food is taken to be a restaurant or café (the same relief as a hotel in 2027-28), and any other to be a retail or leisure property"],
                 [Receipt, "Not covered: fuel duty, insurance premium tax and the climate change levy paid through prices, UK ETS allowances, and costs set by law other than the pension contribution, since the form does not ask for what they depend on"],
                 [Info, "The pension contribution takes every employee as enrolled at the firm's average pay, and none for a company whose only employee is its director, which usually has no automatic enrolment duties; the owners' income tax figure takes the profit as the owner's only income, and one partner in a partnership"],

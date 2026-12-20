@@ -4,29 +4,36 @@
  * Counts are the firm-level rules (variables on the Firm entity with a
  * formula, or summed with `adds`) in each area, read from the model at
  * commit c54f7b387 (19 December 2026), the head of branch
- * `firm-statutory-costs`: pull request 3139 and the thirteen below it,
- * from 2940. The four firm totals (firm_tax, firm_only_tax, firm_borne_tax
- * and firm_statutory_cost) are in RULES_TOTAL but in no area, so the areas
- * sum to RULES_TOTAL less 4. Every pull request is a draft.
+ * `firm-statutory-costs` (pull request 3139 and the thirteen below it,
+ * from 2940), with pull request 3134 merged in at its head, RULES_MERGED.
+ * 3134 branches off 3091 beside 3139; the merge is local (29c6ec1b9) and
+ * only docs/book/usage/firms.md conflicted. The four firm totals
+ * (firm_tax, firm_only_tax, firm_borne_tax and firm_statutory_cost) are in
+ * RULES_TOTAL but in no area, so the areas sum to RULES_TOTAL less 4. Every
+ * pull request is a draft.
  *
- * Three more draft pull requests are not in these counts (SIDE_PULL_REQUESTS):
- * 3134 branches off 3091 beside 3139, 3083 adds tests off 3059, and 3141 is
- * a proof on policyengine-core's root entities that adds no rules.
+ * Two more draft pull requests are not in these counts (SIDE_PULL_REQUESTS):
+ * 3083 adds tests off 3059, and 3141 is a proof on policyengine-core's root
+ * entities that adds no rules.
  *
- * The calculator's service runs these rules too, at RULES_COMMIT.
+ * The calculator's service runs these rules too: RULES_COMMIT with
+ * RULES_MERGED merged in.
  *
  * status:
  *   "form"   computed, and the calculator's form asks for what it needs
  *   "partly" computed; the form asks for what some of it needs
  *   "rules"  computed by the rules, but the form does not ask for the inputs yet
- *   "planned" not in the rules at RULES_COMMIT
+ *   "planned" not in the rules at RULES_COMMIT with RULES_MERGED
  */
 export const RULES_COMMIT = "c54f7b387";
 export const RULES_BRANCH = "firm-statutory-costs";
-export const RULES_TOTAL = 172;
-export const FIRM_INPUTS_TOTAL = 207;
+export const RULES_TOTAL = 177;
+export const FIRM_INPUTS_TOTAL = 244;
 
-/** The stack RULES_COMMIT holds, bottom to top. */
+/** The pull request merged into RULES_COMMIT for the rules here, at its head. */
+export const RULES_MERGED = { number: 3134, head: "5cfc9b5d0" };
+
+/** The stack RULES_COMMIT holds, bottom to top, then RULES_MERGED. */
 export const PULL_REQUESTS = [
   { number: 2940, title: "Firm entity, corporation tax, employer National Insurance, VAT, business rates and levies" },
   { number: 3042, title: "Ring-fence corporation tax and the supplementary charge (oil and gas)" },
@@ -42,11 +49,11 @@ export const PULL_REQUESTS = [
   { number: 3090, title: "The climate change levy, carbon price support and the cost of UK ETS allowances" },
   { number: 3091, title: "The Pillar 2 domestic top-up tax" },
   { number: 3139, title: "Statutory costs that are not taxes" },
+  { number: 3134, title: "Air passenger duty, diverted profits tax, and alcohol and tobacco duty paid by firms: on its own branch from 3091, merged in here" },
 ];
 
 /** Draft pull requests beside the stack, not in the counts. */
 export const SIDE_PULL_REQUESTS = [
-  { number: 3134, title: "Air passenger duty, diverted profits tax, and alcohol and tobacco duty paid by firms: on its own branch from 3091, beside 3139" },
   { number: 3083, title: "Tests only: law checks, marginal rates and properties of the rules, from 3059" },
   { number: 3141, title: "A proof that the firm rules run on policyengine-core's root entities (core 786); no new rules, not for merging" },
 ];
@@ -148,7 +155,7 @@ export const COVERAGE = [
   {
     id: "other",
     tax: "Other profit and sector taxes",
-    rules: 6,
+    rules: 8,
     status: "rules",
     covers: [],
     rulesOnly: [
@@ -156,9 +163,9 @@ export const COVERAGE = [
       "Energy profits levy and the electricity generator levy",
       "Digital services tax",
       "Residential property developer tax",
+      "Diverted profits tax, and from 2026-27 the corporation tax charge on unassessed transfer pricing profits that replaces it, on profits HMRC charges",
     ],
-    planned: ["Diverted profits tax, and the corporation tax charge that replaces it: drafted in pull request 3134"],
-    law: "Corporation Tax Act 2010; Finance Acts 2011, 2020 and 2022; Energy (Oil and Gas) Profits Levy Act 2022; Finance (No. 2) Act 2023",
+    law: "Corporation Tax Act 2010; Finance Acts 2011, 2015 (diverted profits tax), 2020 and 2022; Energy (Oil and Gas) Profits Levy Act 2022; Finance (No. 2) Act 2023; Finance Act 2026, Schedule 5 (unassessed transfer pricing profits)",
   },
   {
     id: "pillar_two",
@@ -173,12 +180,18 @@ export const COVERAGE = [
   {
     id: "product_taxes",
     tax: "Product and environmental taxes",
-    rules: 7,
+    rules: 10,
     status: "rules",
     covers: [],
-    rulesOnly: ["Soft drinks industry levy", "Plastic packaging tax", "Landfill tax and the aggregates levy", "Carbon price support on fuel for generating electricity"],
-    planned: ["Air passenger duty, and alcohol and tobacco duty paid by firms: drafted in pull request 3134"],
-    law: "Finance Act 1996 (landfill tax); Finance Act 2000, Schedule 6 (carbon price support); Finance Act 2001 (aggregates levy); Finance Act 2017, Part 2 (soft drinks); Finance Act 2021, Part 2 (plastic packaging)",
+    rulesOnly: [
+      "Soft drinks industry levy",
+      "Plastic packaging tax",
+      "Landfill tax and the aggregates levy",
+      "Carbon price support on fuel for generating electricity",
+      "Air passenger duty, on the chargeable passengers an aircraft operator carries, by distance band and class",
+      "Alcohol and tobacco duty on what the firm releases as producer, importer or warehousekeeper, with draught relief and small producer relief",
+    ],
+    law: "Tobacco Products Duty Act 1979; Finance Act 1994, Part 1 (air passenger duty); Finance Act 1996 (landfill tax); Finance Act 2000, Schedule 6 (carbon price support); Finance Act 2001 (aggregates levy); Finance Act 2017, Part 2 (soft drinks); Finance Act 2021, Part 2 (plastic packaging); Finance (No. 2) Act 2023, Part 2 (alcohol duty)",
   },
   {
     id: "borne_taxes",
@@ -225,11 +238,10 @@ export const COVERAGE = [
 ];
 
 /**
- * Taxes on firms that the rules at RULES_COMMIT do not cover (firms.md at
- * that commit, and issue 3055).
+ * Taxes on firms that the rules at RULES_COMMIT, with RULES_MERGED, do not
+ * cover (firms.md there, and issue 3055).
  */
 export const NOT_YET = [
-  "Air passenger duty, diverted profits tax, and alcohol and tobacco duty paid by firms: drafted in pull request 3134, on a branch beside this one",
   "The Pillar 2 multinational top-up tax, including the undertaxed profits rule",
   "Stamp Duty Land Tax on company purchases of dwellings",
   "The carbon border adjustment mechanism, from 1 January 2027",
@@ -238,8 +250,8 @@ export const NOT_YET = [
 ];
 
 /**
- * The firm tests at RULES_COMMIT: YAML cases that give a firm's inputs
+ * The firm tests at RULES_COMMIT with RULES_MERGED: YAML cases that give a firm's inputs
  * (a `firms` block or firm_ inputs), and the test functions in
  * tests/test_firm_*.py. Pull request 3083's law checks are not counted.
  */
-export const RULES_TESTS = { yamlCases: 805, yamlFiles: 90, pythonTests: 266, pythonFiles: 20 };
+export const RULES_TESTS = { yamlCases: 873, yamlFiles: 94, pythonTests: 321, pythonFiles: 25 };

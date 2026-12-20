@@ -12,7 +12,7 @@ The calculator also shows how the taxes move across profit, and where the firm s
 
 **Status: prototype.** The firm rules are a draft and the sector figures come from an unreleased firm dataset. Results are not official estimates.
 
-- **Firm rules:** PolicyEngine UK's draft firm entity and firm-side tax rules, from the stack starting at [PolicyEngine/policyengine-uk#2940](https://github.com/PolicyEngine/policyengine-uk/pull/2940). The calculator runs the stack's top, `firm-statutory-costs` ([#3139](https://github.com/PolicyEngine/policyengine-uk/pull/3139)) at commit `c54f7b387`, which the Firm rules tab describes. Every pull request in the stack is a draft. #3134 (air passenger duty, diverted profits tax, alcohol and tobacco duty) is on a branch beside it and is not included.
+- **Firm rules:** PolicyEngine UK's draft firm entity and firm-side tax rules, from the stack starting at [PolicyEngine/policyengine-uk#2940](https://github.com/PolicyEngine/policyengine-uk/pull/2940). The calculator runs the stack's top, `firm-statutory-costs` ([#3139](https://github.com/PolicyEngine/policyengine-uk/pull/3139)) at commit `c54f7b387`, with [#3134](https://github.com/PolicyEngine/policyengine-uk/pull/3134) (air passenger duty, diverted profits tax, and alcohol and tobacco duty), which branches off the stack beside #3139, merged in at its head `5cfc9b5d0`. The Firm rules tab describes these rules. Every pull request in the stack is a draft.
 - **Sector comparison:** weighted percentiles by SIC section in `api/data/sector_stats.json`. They come from a draft build of the UK firm data in [PolicyEngine/microcosm](https://github.com/PolicyEngine/microcosm), with headcount matched to turnover, and were worked out on an earlier commit of the draft rules than the calculator's. That build is not released and failed one of its pre-registered checks. The file holds only percentiles and shares, with no firm-level rows.
 
 The page layout comes from the household calculator in [PolicyEngine/uk-scottish-budget-2027-28](https://github.com/PolicyEngine/uk-scottish-budget-2027-28), and some of that dashboard's components are still in `src/components`.
@@ -35,7 +35,14 @@ The service needs Python with numpy and pandas, and policyengine-uk from the fir
 
 ```bash
 git clone -b firm-statutory-costs https://github.com/PolicyEngine/policyengine-uk.git
-git -C policyengine-uk checkout c54f7b387
+git -C policyengine-uk checkout -b firm-dashboard c54f7b387
+git -C policyengine-uk fetch origin pull/3134/head
+git -C policyengine-uk merge 5cfc9b5d0
+```
+
+The merge conflicts only in `docs/book/usage/firms.md`, with no rule or test conflicts: keep both sections, then `git -C policyengine-uk add docs/book/usage/firms.md && git -C policyengine-uk commit --no-edit`. Then:
+
+```bash
 python -m venv .venv && .venv/bin/pip install -e ./policyengine-uk
 .venv/bin/python api/server.py
 ```

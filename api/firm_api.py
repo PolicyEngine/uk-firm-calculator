@@ -3,7 +3,7 @@
 The firm counterpart of the Scottish Budget dashboard's household service
 (src/scottish_budget/api.py there). It runs on the draft policyengine-uk firm
 rules (#2940 and the PRs stacked on it, up to firm-statutory-costs at
-c54f7b387) and is local only.
+c54f7b387, with #3134 merged in at 5cfc9b5d0) and is local only.
 
 Totals follow the model's own aggregates:
   - taxes the firm is liable for, excluding VAT = firm_tax - firm_vat
@@ -764,5 +764,5 @@ def meta() -> dict:
         "default_inputs": DEFAULT_INPUTS,
         "sweeps": [{"value": k, "label": v["label"]} for k, v in SWEEPS.items()],
         "examples": [{k: ex[k] for k in ("id", "icon", "title", "short", "description", "inputs")} for ex in EXAMPLES],
-        "model": "policyengine-uk draft firm rules (PR #2940 and stack, firm-statutory-costs at c54f7b387), local",
+        "model": "policyengine-uk draft firm rules (PR #2940 and stack, firm-statutory-costs at c54f7b387 with #3134 merged in), local",
     }

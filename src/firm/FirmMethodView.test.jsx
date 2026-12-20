@@ -4,7 +4,7 @@ import FirmMethodView, { FIRM_METHOD_CONTENTS, FIRM_METHOD_SECTIONS, FIRM_TERMS,
 import { FORM_FIELDS, FORM_GROUPS } from "./firmInputs";
 import meta from "./fixtures/meta.json";
 import builderAnswer from "./fixtures/calculate-builder.json";
-import { RULES_BRANCH, RULES_COMMIT } from "./rulesCoverage";
+import { RULES_BRANCH, RULES_COMMIT, RULES_MERGED } from "./rulesCoverage";
 
 beforeEach(() => window.history.replaceState(null, "", "/?tab=methodology"));
 afterEach(cleanup);
@@ -128,7 +128,7 @@ describe("the firm Methodology tab", () => {
     const limits = [...section("limits").querySelectorAll(".firm-method-limits li")].map((item) => item.textContent);
     expect(limits).toHaveLength(11);
     expect(limits.join(" ")).toMatch(/same size.*April 2026.*standard rate.*In the rules, not on the form.*draft rules described on Firm rules.*restaurant or café.*Not covered: fuel duty.*average pay.*Groups.*static.*bears/);
-    expect(limits[4]).toBe(`The calculator runs the draft rules described on Firm rules (${RULES_BRANCH} at ${RULES_COMMIT}); none of them is merged yet`);
+    expect(limits[4]).toBe(`The calculator runs the draft rules described on Firm rules (${RULES_BRANCH} at ${RULES_COMMIT}, with pull request ${RULES_MERGED.number} merged in); none of them is in policyengine-uk yet`);
     expect(limits.join(" ")).not.toMatch(/earlier draft|3059/);
     // Nothing the Firm rules or Firm data tab says: no rates, no rule counts, no table sizes
     const page = screen.getByTestId("firm-methodology").textContent;
