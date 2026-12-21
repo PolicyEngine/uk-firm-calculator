@@ -368,13 +368,19 @@ body {
    stay in view. Within its own height of the page's top it is never laid
    over the page: there it is back in its place in the flow.
    --motion-slide is 0 under reduced motion.
-   Written against @policyengine/ui-kit 0.12.0, whose shell is
+   Written against @policyengine/ui-kit 0.12.0 and checked on 0.16.0; the shell is
    <div class="min-h-screen flex flex-col"> with the nav as its first
    child. If a ui-kit upgrade changes that markup this selector stops
    matching: App.jsx warns in the console in development, and
    src/shellStickyNav.test.jsx fails. */
 :root {
   --nav-offset: 0px;
+  /* ui-kit 0.16.0 puts every kit overlay (the phone menu sheet, the nav's
+     dropdowns, tooltips) on this one layer. 1150 is above the site header
+     (1110), title band (1100) and tab bar (1090), so an open menu is never
+     covered, and below the update toast (1200), Options sheet (1250/1260),
+     About drawer (1300) and tips (1400). */
+  --z-index-overlay: 1150;
 }
 
 /* Shown, the nav pushes the band and tab rows down by its own height, so it
@@ -1536,7 +1542,8 @@ html[data-site-nav-shown] {
    Chart tooltips sit just below it. The page's layers, low to high: the
    sub-tab band 1085, view tabs 1090, title band 1100, update toast 1200,
    the phone Options sheet's shade and sheet 1250/1260, the About drawer
-   1300, tips 1400 (Tip.test.jsx checks tips stay on top). */
+   1300, tips 1400 (Tip.test.jsx checks tips stay on top). ui-kit overlays,
+   such as the phone menu and nav dropdowns, sit at 1150 (--z-index-overlay). */
 .main-content .recharts-tooltip-wrapper {
   z-index: 1000 !important;
 }

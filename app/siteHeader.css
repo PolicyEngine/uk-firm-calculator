@@ -8,7 +8,7 @@
    white underline that grows under a link on hover or focus in place of
    the ui-kit's tinted box. Only the header's look: where it sits and when
    it shows are globals.css's (the site-nav rules) and App.jsx's.
-   Written against the ui-kit 0.12 markup: the header is the shell's first
+   Written against the ui-kit 0.12 markup, unchanged in 0.16.0: the header is the shell's first
    child, its logo link holds the "PolicyEngine" image, and its desktop
    links are the children of the "hidden lg:flex items-center gap-6" row. */
 

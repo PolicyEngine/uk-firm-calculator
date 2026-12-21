@@ -16,7 +16,7 @@ import {
 } from "../utils/pageScroll";
 
 // The ui-kit shell's sticky site nav, as globals.css selects it to hide it
-// until the pointer reaches the window's top (@policyengine/ui-kit 0.12.0). Kept in step with globals.css.
+// until the pointer reaches the window's top (@policyengine/ui-kit 0.12.0, unchanged in 0.16.0). Kept in step with globals.css.
 export const SHELL_STICKY_NAV_SELECTOR = '.min-h-screen.flex.flex-col > div:first-child[style*="sticky"]';
 // Once shown, the site nav stays this long (unless the reader scrolls down),
 // and hides this long after the pointer or focus leaves it.
